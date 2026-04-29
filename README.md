@@ -1,0 +1,203 @@
+# Augmented Jupyter ipydatagrid with React
+  Rendered: /nice-md-outline-renderer.html
+## Goals
+  1. ease the farm data input bottleneck
+  1. use familiar spreadsheet ux features to speed data creation
+  1. augment ux with features from other application paradigms to organize data
+      * outliners - nested lists
+      * version control - revision history - auditing
+      * task management
+        * rationale - market, client need, enterprise
+        * prerequisites - dependencies - conditions
+        * parts - parents - children - subtasks - decomposition
+        * specification - description
+        * triage - prioritization - urgent - important
+        * time - estimate - actual - tracking - scheduling - recurrence - seasonality - weather
+        * cost - estimate - actual - money - budgeting - shopping
+        * benefit - estimate - actual - return on investment - time saved - cost avoided - health improved
+        * space - locations - geo - movement
+        * delegating - assigning - work pull - skills
+        * progress tracking
+        * definition of done - verification - validation
+        * following up - dependencies - next action - order - sequencing
+## Non-functional requirements
+  * security
+  * privacy
+  * data sovereignty
+  * open source
+  * maintainability
+  * accessibility
+  * easily self hostable
+## Nice to have requirements
+  * offline support
+  * bidirectional sync when network available
+  * sync conflict flagging & manual resolution queue
+  * visualization
+    * rows & columns advanced spreadsheet features
+    * kanban board
+    * outline
+    * entity-relation
+    * venn
+    * zoomable
+    * morphable
+    * named locations 1d vs time
+    * mapped locations 2d vs time
+    * mapped location cutaways 2d vs time
+    * mapped location cutaways 2d vs time & weather forecast (farm at a glance)
+  * easily deployable as 1 static file usable in shopify page
+## Tech stack
+  * usable in JupyterLab
+  * usable in JupyterLite
+  * built with React
+  * built with IPyReact, not: Jupyter-React, Jupyter UI, Solara, Panel (HoloViz), ReactPy, Marimo, Custom JupyterLab Extension, jupyter-dash (Plotly)
+  * stored in gitlab with ci
+## Features > User stories > Tasks heirarchy
+### Feature: Read
+  #### Scenario: As a user, I want to start the notebook
+    * Given I am on the "root" page
+    * When I wait for the "category" grid cell to be visible
+    * Then I should see the "item or task" grid cell
+  * Tasks
+    * tech stack dependency management: Python only (Node.js optional for dev tooling like ESLint/Prettier)
+    * tech stack dependency version constraints
+      * Start with latest stable versions
+      * Test compatibility in development environment
+        ```python
+        # Create minimal test notebook
+        import ipyreact
+        import ipydatagrid
+        from ipydatagrid import DataGrid
+        import pandas as pd
+
+        # Try to render something
+        grid = DataGrid(pd.DataFrame({'test': [1,2,3]}))
+        grid  # Does it display?
+        ```
+      * Pin working versions in requirements.txt
+      * Document tested combinations in COMPATIBILITY.md
+      * Review quarterly for security updates
+    * create and open notebook
+    * populate column headings from: category, item or task, supplier, each, qty, ext, shipping, notes, urgency, importance, sop
+    * save this as the default notebook ipynb file
+  #### Scenario: As a user, I want to read data from a row
+    * Given I can see row 2
+    * Then I should see "example" in the "category" column
+    * And I should see "cover fence berms with barrier" in the "item or task" column
+    * And I should see "have" in the "supplier" column
+    * And I should see "0" in the "each" column
+    * And I should see "1" in the "qty" column
+    * And I should see "1" in the "ext" column
+    * And I should see "none" in the "shipping" column
+    * And I should see "-" in the "notes" column
+    * And I should see "4" in the "urgency" column
+    * And I should see "4" in the "importance" column
+    * And I should see "new" in the "sop" column
+  * Tasks
+    * programatically import sample data from /tests/samples.csv
+### Feature: Update
+  #### Scenario: As a user, I want to update grid cell values
+    * Given I am focused on col 1 in row 3
+    * When I enter a grid cell value of "test3" for "category"
+    * And I enter a grid cell value of "test3" for "item or task"
+    * And I enter a grid cell value of "test3" for "supplier"
+    * And I enter a grid cell value of "3" for "each"
+    * And I enter a grid cell value of "3" for "qty"
+    * And I enter a grid cell value of "3" for "ext"
+    * And I enter a grid cell value of "test3" for "shipping"
+    * And I enter a grid cell value of "test3" for "notes"
+    * And I enter a grid cell value of "3" for "urgency"
+    * And I enter a grid cell value of "3" for "importance"
+    * And I enter a grid cell value of "test3" for "sop"
+    * Then the grid cell values should be saved in the notebook
+### Feature: Create
+  #### Scenario: As a user, I want to create a new row
+    * Given I am viewing the data grid
+    * Then I should see a blank row at end
+    * When I enter a grid cell value for "item or task"
+    * Then I should see a new blank row auto created
+    * And I should be able to add another row
+  * Tasks
+    * when data is entered in the last row, create another blank row beneath it
+    * when the user presses ctrl-shift-+, add a new row beeneath the current row
+### Feature: Delete
+  #### Scenario: As a user, I want to delete grid cell contents
+    * Given I focus on a grid cell
+    * When I use keyboard to delete contents
+    * Then the grid cell should be empty
+  #### Scenario: As a user, I want to delete a row
+    * Given I select a row
+    * When I use keyboard to delete row
+    * Then the row should be removed
+### Feature: Organize
+  #### Scenario: As a user, I want to reorder a single row
+    * Given I focus on a grid cell in a row
+    * When I use keyboard to move row up
+    * Then the row should move up one position
+    * When I use keyboard to move row down
+    * Then the row should move down one position
+  #### Scenario: As a user, I want to categorize items hierarchically
+    * Given I am editing a row
+    * When I enter a grid cell value for "category"
+    * And I use keyboard to move down to subcategory
+    * And I use keyboard to move down to sub-subcategory
+    * Then the item should be nested under sub-subcategory
+    * When I use keyboard to move up to subcategory
+    * Then the item should be nested under subcategory
+    * When I use keyboard to move up to category
+    * Then the item should be at the category level
+  #### Scenario: As a user, I want to reorder multiple rows
+    * Given I focus on a grid cell in a row
+    * When I shift select a grid cell above or below
+    * Then multiple rows should be selected
+    * When I use keyboard to move rows up
+    * Then the selected rows should move up together
+    * When I use keyboard to move rows down
+    * Then the selected rows should move down together
+## Lint tests
+  See LINTING.md and ./scripts/lint.sh
+  * vale prose linter
+    * /.vale.ini
+  * py
+    * v3.x
+  * js
+    * ecma v6+
+  * css
+    * only rem, at 2 significant digits
+    * only hsl, hue at 2 significant digits, saturation and luminance at 1 significant digit
+  * gherkin behavioral tests
+    * in README.md and other doc; DRY
+## Unit tests
+  * py
+  * js
+  * coverage analysis
+## Behavioral tests
+  * from user stories in ## Features > User stories > Tasks heirarchy
+  * future: coverage analysis
+## Device tests
+  * mobile
+  * tablet - mobile landscape
+  * laptop
+  * FHD+ screen
+  * screen reader
+  * seo
+  * geo - llmeo
+  * feeds
+## Security tests
+  * static analysis
+  * OWASP
+  * ISO 27001
+  * supply chain dependencies
+## TODO
+  * Improve terminology linting with Abstract Syntax Tree (AST) string checking
+    * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
+    * AST-based checking would catch:
+      * Single-quoted strings: `'focus on a cell'`
+      * Triple-quoted strings (docstrings): `"""cell documentation"""`
+      * f-strings: `f"select {cell}"`
+      * Format strings: `"{}".format(cell)`
+    * Implementation options:
+      * Python: Use `ast` module to parse and check all string literals
+      * JavaScript: Use `acorn` or `@babel/parser` to check string literals
+      * Or use Semgrep for multi-language AST-based pattern matching
+    * See LINTING.md and TERMINOLOGY.md for current implementation
+  * Add cols for notes label and value 1, 2, 3

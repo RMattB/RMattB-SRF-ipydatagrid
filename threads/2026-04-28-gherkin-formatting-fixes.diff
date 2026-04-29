@@ -1,0 +1,128 @@
+--- a/readme.md
++++ b/readme.md
+@@ -49,62 +49,75 @@
+ ## User stories
+ ### Feature: Read
+     * Scenario: As a user, I want to start the notebook
+-      * Given the user is on the "root" page
+-      * And I wait for the "category" cell to be visible
++      * Given I am on the "root" page
++      * When I wait for the "category" cell to be visible
+       * Then I should see the "category" cell
+-    * Scenario: As a user, I want to read
++    * Scenario: As a user, I want to read data from a row
+       * Given I can see row 2
+-      * Then I should see category "example" in column "category"
+-      * Then I should see "cover fence berms with plastic" in column "item or task"
+-      * Then I should see "have" in column "supplier"
+-      * Then I should see "0" in column "each"
+-      * Then I should see "1" in column "qty"
+-      * Then I should see "4" in column "urgency"
+-      * Then I should see "4" in column "importance"
++      * Then I should see "example" in the "category" column
++      * And I should see "cover fence berms with plastic" in the "item or task" column
++      * And I should see "have" in the "supplier" column
++      * And I should see "0" in the "each" column
++      * And I should see "1" in the "qty" column
++      * And I should see "4" in the "urgency" column
++      * And I should see "4" in the "importance" column
+ ### Feature: Create
+-    * Scenario: As a user, I want to create
+-      * see blank row at end
+-      * enter cell value for title
+-      * see new blank row auto created
+-      * add row
++    * Scenario: As a user, I want to create a new row
++      * Given I am viewing the data grid
++      * Then I should see a blank row at end
++      * When I enter a cell value for title
++      * Then I should see a new blank row auto created
++      * And I should be able to add another row
+ ### Feature: Update
+-    * Scenario: As a user, I want to update
+-      * enter cell value for item or task
+-      * enter cell value for supplier
+-      * enter cell value for each
+-      * enter cell value for qty
+-      * enter cell value for ext
+-      * enter cell value for shipping
+-      * enter cell value for sop
+-      * enter cell value for notes
+-      * enter cell value for urgency
+-      * enter cell value for importance
+-      * enter cell value for effort
+-      * enter cell value for roi
++    * Scenario: As a user, I want to update cell values
++      * Given I am viewing a data row
++      * When I enter a cell value for "item or task"
++      * And I enter a cell value for "supplier"
++      * And I enter a cell value for "each"
++      * And I enter a cell value for "qty"
++      * And I enter a cell value for "ext"
++      * And I enter a cell value for "shipping"
++      * And I enter a cell value for "sop"
++      * And I enter a cell value for "notes"
++      * And I enter a cell value for "urgency"
++      * And I enter a cell value for "importance"
++      * And I enter a cell value for "effort"
++      * And I enter a cell value for "roi"
++      * Then the cell values should be saved
+ ### Feature: Delete
+-    * Scenario: As a user, I want to delete
+-      * focus on a cell
+-      * use keyboard to delete contents
+-      * select a row
+-      * use keyboard to delete row
++    * Scenario: As a user, I want to delete cell contents
++      * Given I focus on a cell
++      * When I use keyboard to delete contents
++      * Then the cell should be empty
++    * Scenario: As a user, I want to delete a row
++      * Given I select a row
++      * When I use keyboard to delete row
++      * Then the row should be removed
+ ### Feature: Organize
+-    * Scenario: As a user, I want to reorder
+-      * focus on a cell
+-      * use keyboard to move row up
+-      * use keyboard to move row down
+-      * use keyboard to move row down
+-    * Scenario: As a user, I want to categorize
+-      * enter cell value for category
+-      * use keyboard to move down to subcategory
+-      * use keyboard to move down to sub-subcategory
+-      * use keyboard to move up to subcategory
+-      * use keyboard to move up to category
+-    * Scenario: As a user, I want to reorder multiple
+-      * focus on a cell
+-      * shift select a cell above or below
+-      * use keyboard to move rows up
+-      * use keyboard to move rows down
+-      * use keyboard to move rows down
++    * Scenario: As a user, I want to reorder a single row
++      * Given I focus on a cell in a row
++      * When I use keyboard to move row up
++      * Then the row should move up one position
++      * When I use keyboard to move row down
++      * Then the row should move down one position
++    * Scenario: As a user, I want to categorize items hierarchically
++      * Given I am editing a row
++      * When I enter a cell value for "category"
++      * And I use keyboard to move down to subcategory
++      * And I use keyboard to move down to sub-subcategory
++      * Then the item should be nested under sub-subcategory
++      * When I use keyboard to move up to subcategory
++      * Then the item should be nested under subcategory
++      * When I use keyboard to move up to category
++      * Then the item should be at the category level
++    * Scenario: As a user, I want to reorder multiple rows
++      * Given I focus on a cell in a row
++      * When I shift select a cell above or below
++      * Then multiple rows should be selected
++      * When I use keyboard to move rows up
++      * Then the selected rows should move up together
++      * When I use keyboard to move rows down
++      * Then the selected rows should move down together
+ ## Lint tests
+   * py
+   * js

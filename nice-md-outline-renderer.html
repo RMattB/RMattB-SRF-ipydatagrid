@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            http-equiv="Cache-Control"
+            content="no-cache, no-store, must-revalidate"
+        />
+        <meta http-equiv="Pragma" content="no-cache" />
+        <meta http-equiv="Expires" content="0" />
+        <title>Indent Test - CommonMark Rendering</title>
+        <!-- To change which markdown file is loaded, set the MARKDOWN_FILE variable in the script section below -->
+        <script src="https://cdn.jsdelivr.net/npm/commonmark@0.31.2/dist/commonmark.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/tocbot@4.25.0/dist/tocbot.min.js"></script>
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/tocbot@4.25.0/dist/tocbot.css"
+        />
+        <style>
+            body {
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                    "Helvetica Neue", Arial, sans-serif;
+                line-height: 1.6;
+                margin: 0;
+                padding: 1.3rem;
+                background-color: hsl(0, 0%, 100%);
+                color: hsl(0, 0%, 20%);
+            }
+            .layout {
+                display: flex;
+                max-width: 88rem;
+                margin: 0 auto;
+                gap: 1.3rem;
+            }
+            #toc-container {
+                position: sticky;
+                top: 1.3rem;
+                width: 18rem;
+                height: fit-content;
+                max-height: calc(100vh - 2.6rem);
+                overflow-y: auto;
+                background-color: hsl(0, 0%, 100%);
+                padding: 1.3rem;
+                border-radius: 0.5rem;
+                box-shadow: 0 0.13rem 0.25rem rgba(0, 0, 0, 0.1);
+                flex-shrink: 0;
+            }
+            #toc-container h2 {
+                margin-top: 0;
+                font-size: 1.2em;
+                color: hsl(0, 0%, 20%);
+                border-top: 0.13rem solid hsl(0, 0%, 50%);
+                padding-top: 0.5rem;
+            }
+            /* Tocbot custom styling */
+            .toc-list {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+            .toc-list-item {
+                margin: 0;
+                padding: 0;
+            }
+            .toc-link {
+                display: block;
+                padding: 0.38rem 0;
+                color: hsl(0, 0%, 30%);
+                text-decoration: none;
+                transition: all 0.2s ease;
+                border-left: 0.19rem solid hsl(0, 0%, 100%, 0);
+                padding-left: 0.63rem;
+            }
+            .toc-link:hover {
+                color: hsl(200, 70%, 50%);
+                border-left-color: hsl(200, 70%, 50%);
+                padding-left: 0.94rem;
+            }
+            .is-active-link {
+                color: hsl(200, 70%, 50%) !important;
+                font-weight: 600;
+                border-left-color: hsl(200, 70%, 50%) !important;
+            }
+            .toc-list .toc-list {
+                padding-left: 1.3rem;
+                font-size: 0.95em;
+            }
+            .container {
+                flex: 1;
+                background-color: hsl(0, 0%, 100%);
+                padding: 2.5rem;
+                border-radius: 0.5rem;
+                box-shadow: 0 0.13rem 0.25rem rgba(0, 0, 0, 0.1);
+                min-width: 0;
+            }
+            h1 {
+                color: hsl(0, 0%, 60%);
+                border-top: 0.19rem solid hsl(0, 0%, 60%);
+                padding-top: 0.63rem;
+                margin-top: 0;
+                margin-left: 0;
+                scroll-margin-top: 1.3rem;
+            }
+            h2 {
+                color: hsl(0, 0%, 50%);
+                margin-top: 1.9rem;
+                margin-left: 1.5rem;
+                border-top: 0.13rem solid hsl(0, 0%, 50%);
+                padding-top: 0.5rem;
+                scroll-margin-top: 1.3rem;
+            }
+            h3 {
+                color: hsl(0, 0%, 40%);
+                margin-top: 1.3rem;
+                margin-left: 3rem;
+                scroll-margin-top: 1.3rem;
+            }
+            h4 {
+                color: hsl(0, 0%, 30%);
+                margin-top: 0.94rem;
+                margin-left: 4.5rem;
+                scroll-margin-top: 1.3rem;
+            }
+            h5 {
+                color: hsl(0, 0%, 20%);
+                margin-top: 0.94rem;
+                margin-left: 6rem;
+                scroll-margin-top: 1.3rem;
+            }
+            h6 {
+                color: hsl(0, 0%, 10%);
+                margin-top: 0.94rem;
+                margin-left: 7.5rem;
+                scroll-margin-top: 1.3rem;
+            }
+            code {
+                background-color: hsl(0, 0%, 100%);
+                padding: 0.13rem 0.38rem;
+                border-radius: 0.19rem;
+                font-family: "Courier New", Courier, monospace;
+                font-size: 0.9em;
+                color: hsl(340, 80%, 60%);
+            }
+            pre {
+                background-color: hsl(210, 30%, 20%);
+                color: hsl(190, 20%, 90%);
+                padding: 0.94rem;
+                border-radius: 0.31rem;
+                overflow-x: auto;
+            }
+            pre code {
+                background-color: transparent;
+                padding: 0;
+                color: hsl(190, 20%, 90%);
+                font-size: 0.9em;
+            }
+            ul,
+            ol {
+                padding-left: 1.3rem;
+            }
+            li {
+                margin: 0.5rem 0;
+            }
+            ul ul,
+            ol ul {
+                list-style: square;
+            }
+            strong {
+                color: hsl(0, 0%, 20%);
+                font-weight: 600;
+            }
+            hr {
+                border: none;
+                border-top: 0.13rem solid hsl(190, 20%, 90%);
+                margin: 1.9rem 0;
+            }
+            #markdown-content {
+                opacity: 0;
+                transition: opacity 0.3s ease-in;
+            }
+            #markdown-content.loaded {
+                opacity: 1;
+            }
+            .loading {
+                text-align: center;
+                padding: 2.5rem;
+                color: hsl(190, 10%, 50%);
+            }
+            .error {
+                background-color: hsl(360, 60%, 90%);
+                border: 0.063rem solid hsl(360, 60%, 80%);
+                color: hsl(360, 60%, 30%);
+                padding: 1.3rem;
+                border-radius: 0.31rem;
+                margin: 1.3rem 0;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="layout">
+            <div id="toc-container">
+                <h2>Table of Contents</h2>
+                <ul id="toc"></ul>
+            </div>
+            <div class="container">
+                <div class="loading" id="loading-message">
+                    Loading markdown...
+                </div>
+                <div id="markdown-content"></div>
+            </div>
+        </div>
+
+        <script>
+            // Configuration - set the markdown file to load
+            const MARKDOWN_FILE = "README.md";
+
+            window.addEventListener("DOMContentLoaded", async function () {
+                const contentDiv = document.getElementById("markdown-content");
+                const loadingDiv = document.querySelector(".loading");
+
+                try {
+                    // Update loading message with filename
+                    loadingDiv.textContent = `Loading ${MARKDOWN_FILE}...`;
+
+                    // Add timestamp to force fresh fetch
+                    const timestamp = new Date().getTime();
+                    const response = await fetch(
+                        `${MARKDOWN_FILE}?t=${timestamp}`,
+                        {
+                            cache: "no-store",
+                            headers: {
+                                "Cache-Control":
+                                    "no-cache, no-store, must-revalidate",
+                                Pragma: "no-cache",
+                                Expires: "0",
+                            },
+                        },
+                    );
+
+                    if (!response.ok) {
+                        throw new Error(
+                            `Failed to load ${MARKDOWN_FILE}: ${response.status} ${response.statusText}`,
+                        );
+                    }
+
+                    const markdownContent = await response.text();
+
+                    const reader = new commonmark.Parser();
+                    const writer = new commonmark.HtmlRenderer();
+                    const parsed = reader.parse(markdownContent);
+                    const result = writer.render(parsed);
+
+                    contentDiv.innerHTML = result;
+
+                    // Add IDs to all headings for tocbot
+                    const headings = contentDiv.querySelectorAll(
+                        "h1, h2, h3, h4, h5, h6",
+                    );
+                    headings.forEach((heading, index) => {
+                        if (!heading.id) {
+                            // Create slug from heading text
+                            const slug = heading.textContent
+                                .toLowerCase()
+                                .trim()
+                                .replace(/[^\w\s-]/g, "")
+                                .replace(/[\s_]+/g, "-")
+                                .replace(/^-+|-+$/g, "");
+                            heading.id = slug || `heading-${index}`;
+                        }
+                    });
+
+                    // Indent content under headings based on current heading level
+                    // Only apply to direct children (not nested list items)
+                    const indents = [0, 0, 1.5, 3, 4.5, 6, 7.5];
+                    let currentLevel = 0;
+
+                    const children = Array.from(contentDiv.children);
+                    children.forEach((el) => {
+                        const headingMatch = el.tagName.match(/^H([1-6])$/);
+                        if (headingMatch) {
+                            currentLevel = parseInt(headingMatch[1]);
+                        } else if (
+                            currentLevel > 0 &&
+                            el.parentElement === contentDiv
+                        ) {
+                            el.style.marginLeft = `${indents[currentLevel]}rem`;
+                        }
+                    });
+
+                    loadingDiv.style.display = "none";
+                    contentDiv.classList.add("loaded");
+
+                    // Initialize tocbot after content is loaded and IDs are added
+                    tocbot.init({
+                        tocSelector: "#toc",
+                        contentSelector: "#markdown-content",
+                        headingSelector: "h1, h2, h3, h4, h5, h6",
+                        hasInnerContainers: false,
+                        scrollSmooth: true,
+                        scrollSmoothDuration: 420,
+                        headingsOffset: 20,
+                        scrollSmoothOffset: -20,
+                        collapseDepth: 6,
+                    });
+                } catch (error) {
+                    console.error(
+                        "Error loading or rendering markdown:",
+                        error,
+                    );
+                    loadingDiv.style.display = "none";
+                    contentDiv.innerHTML = `
+          <div class="error">
+            <h3>Error Loading Test File</h3>
+            <p><strong>Error:</strong> ${error.message}</p>
+            <p>Make sure you're opening this file through a web server (not file:// protocol) and that <strong>${MARKDOWN_FILE}</strong> exists in the same directory.</p>
+            <p><strong>Tip:</strong> You can use a simple server like:</p>
+            <ul>
+              <li><code>python -m http.server</code> (Python 3)</li>
+              <li><code>python -m SimpleHTTPServer</code> (Python 2)</li>
+              <li><code>npx serve</code> (Node.js)</li>
+            </ul>
+          </div>
+        `;
+                    contentDiv.classList.add("loaded");
+                }
+            });
+        </script>
+    </body>
+</html>
