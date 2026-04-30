@@ -1,12 +1,19 @@
 # Makefile for datagrid-react project
 
-.PHONY: lint test clean install
+.PHONY: lint test clean install notebook
 
 lint:
 	@./scripts/lint.sh
 
 help:
-	@./scripts/lint.sh --help
+	@echo "Available commands:"
+	@echo "  make lint      - Run all linters"
+	@echo "  make test      - Run tests"
+	@echo "  make install   - Install dependencies"
+	@echo "  make notebook  - Create and open Jupyter notebook"
+	@echo "  make clean     - Clean build artifacts"
+	@echo ""
+	@echo "For linting help: ./scripts/lint.sh --help"
 
 test:
 	@echo "Running tests..."
@@ -14,8 +21,34 @@ test:
 
 install:
 	@echo "Installing dependencies..."
-	@pip install -r requirements.txt || echo "No requirements.txt found"
-	@npm install || echo "No package.json found"
+	@echo ""
+	@echo "Creating Python virtual environment..."
+	@python3 -m venv .venv || python -m venv .venv
+	@echo "✓ Virtual environment created at .venv"
+	@echo ""
+	@echo "Python dependencies (required):"
+	@.venv/bin/pip install --upgrade pip
+	@.venv/bin/pip install ipyreact ipydatagrid pandas jupyterlab jupyterlite nbformat || .venv/bin/pip install -r requirements.txt || echo "⚠ Failed to install Python dependencies"
+	@echo ""
+	@echo "Node.js dependencies (optional - for dev tooling only):"
+	@if [ -f "$$HOME/.nvm/nvm.sh" ]; then \
+		. $$HOME/.nvm/nvm.sh && nvm install && nvm use && npm install || echo "⚠ nvm found but installation failed"; \
+	elif command -v npm > /dev/null 2>&1; then \
+		npm install || echo "⚠ npm install failed"; \
+	else \
+		echo "⚠ Neither nvm nor npm found - skipping Node.js dependencies (optional)"; \
+	fi
+	@echo ""
+	@echo "✓ Installation complete"
+	@echo "  Activate Python venv: source .venv/bin/activate"
+	@echo "  Activate Node version: nvm use (if using nvm)"
+	@echo "  Python: Required for runtime"
+	@echo "  Node.js: Optional for ESLint/Prettier dev tooling"
+
+notebook:
+	@echo "Creating and opening Jupyter notebook..."
+	@.venv/bin/python scripts/create_notebook.py
+	@.venv/bin/jupyter lab notebook.ipynb || .venv/bin/jupyter notebook notebook.ipynb
 
 clean:
 	@echo "Cleaning build artifacts..."
