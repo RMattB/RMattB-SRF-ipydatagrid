@@ -30,8 +30,8 @@
   * easily self hostable
 ## Nice to have requirements
   * offline support
-  * bidirectional sync when network available
-  * sync conflict flagging & manual resolution queue
+    * bidirectional sync when network available
+    * sync conflict flagging & manual resolution queue
   * visualization
     * rows & columns advanced spreadsheet features
     * kanban board
@@ -44,13 +44,20 @@
     * mapped locations 2d vs time
     * mapped location cutaways 2d vs time
     * mapped location cutaways 2d vs time & weather forecast (farm at a glance)
+  * scheduling automation
+    * when prerequisite done, dependencies move forward in workflow
+    * urgency auto-increases as due date nears, lesser of original value or days remaining?
+    * due dates update based on 7-day weather predictions
+    * high & low rain 24h prep suggestions
+    * high & low temp 24h prep suggestions
+    * high & low wind 24h prep suggestions
   * easily deployable as 1 static file usable in shopify page
 ## Tech stack
   * usable in JupyterLab
   * usable in JupyterLite
   * built with React
   * built with IPyReact, not: Jupyter-React, Jupyter UI, Solara, Panel (HoloViz), ReactPy, Marimo, Custom JupyterLab Extension, jupyter-dash (Plotly)
-  * stored in gitlab with ci
+  * stored in GitLab CI
 ## Features > User stories > Tasks heirarchy
 ### Feature: Read
   #### Scenario: As a user, I want to start the notebook
@@ -58,6 +65,7 @@
     * When I wait for the "category" grid cell to be visible
     * Then I should see the "item or task" grid cell
   * Tasks
+    * start requirements
     * tech stack dependency management: Python only (Node.js optional for dev tooling like ESLint/Prettier)
     * tech stack dependency version constraints
       * Start with latest stable versions
@@ -76,7 +84,7 @@
       * Pin working versions in requirements.txt
       * Document tested combinations in COMPATIBILITY.md
       * Review quarterly for security updates
-    * create and open notebook
+    * create and open a notebook
     * populate column headings from: category, item or task, supplier, each, qty, ext, shipping, notes, urgency, importance, sop
     * save this as the default notebook ipynb file
   #### Scenario: As a user, I want to read data from a row
@@ -153,6 +161,9 @@
     * Then the selected rows should move up together
     * When I use keyboard to move rows down
     * Then the selected rows should move down together
+### Feature: Work Offline
+### Feature: Visualize
+### Feature: Schedule
 ## Lint tests
   See LINTING.md and ./scripts/lint.sh
   * vale prose linter
@@ -171,6 +182,7 @@
   * js
   * coverage analysis
 ## Behavioral tests
+  * https://github.com/>[redacted]/nbbdd
   * from user stories in ## Features > User stories > Tasks heirarchy
   * future: coverage analysis
 ## Device tests
