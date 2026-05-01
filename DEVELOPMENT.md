@@ -244,7 +244,7 @@ See `README.md` Tech Stack section for full details.
 * `README.md` - Project overview and requirements
 * `LINTING.md` - Linting and code quality
 * `TERMINOLOGY.md` - Project terminology rules
-* `GETTING_STARTED.md` - This file
+* `DEVELOPMENT.md` - This file
 
 ## Getting Help
 

@@ -101,7 +101,7 @@ git reset --soft <commit> && git commit --amend
 ## File Structure
 ```
 datagrid-react/
-├── README.md, GETTING_STARTED.md, TERMINOLOGY.md, LINTING.md
+├── README.md, DEVELOPMENT.md, TERMINOLOGY.md, LINTING.md
 ├── Makefile, .nvmrc, .gitignore
 ├── scripts/ (lint.sh, create_notebook.py)
 ├── features/ (Gherkin .feature files)
@@ -111,7 +111,7 @@ datagrid-react/
 ```
 
 ## Resources
-**Internal:** README.md, GETTING_STARTED.md, TERMINOLOGY.md, LINTING.md, threads/  
+**Internal:** README.md, DEVELOPMENT.md, TERMINOLOGY.md, LINTING.md, threads/
 **External:** [IPyReact](https://github.com/widgetti/ipyreact), [Docs](https://ipyreact.readthedocs.io/), [AnyWidget](https://anywidget.dev/), [ipydatagrid](https://github.com/jupyter-widgets/ipydatagrid), [JupyterLite](https://jupyterlite.readthedocs.io/), [Gherkin](https://cucumber.io/docs/gherkin/reference/)
 
 ## Thread History
