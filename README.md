@@ -168,6 +168,8 @@
   See LINTING.md and ./scripts/lint.sh
   * vale prose linter
     * /.vale.ini
+  * jupyter notebook
+    * make lint-notebook
   * py
     * v3.x
   * js
@@ -246,7 +248,7 @@
   * OWASP
   * ISO 27001
   * supply chain dependencies
-## TODO
+## To do later
   * Improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
     * AST-based checking would catch:
@@ -261,3 +263,4 @@
     * See LINTING.md and TERMINOLOGY.md for current implementation
   * Add cols for notes label and value 1, 2, 3
   * did you follow this advice in the nbcelltests readme?:  (Note: if using in an environment, you might wish to add --sys-prefix to the serverextension command.)
+  * Vale config missing** (`.vale.ini`) - Lint script handles gracefully
