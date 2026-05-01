@@ -172,6 +172,9 @@
     * v3.x
   * js
     * ecma v6+
+  * html
+    * v5+
+    * validator errors marked as warn, not fail
   * css
     * only rem, at 2 significant digits
     * only hsl, hue at 2 significant digits, saturation and luminance at 1 significant digit
@@ -182,6 +185,20 @@
   * js
   * coverage analysis
 ## Behavioral tests
+  * https://pytest-bdd.readthedocs.io/en/stable/
+  * Setup
+    * Install: `pip install pytest-bdd pytest-splinter`
+    * Create `features/` directory for `.feature` files
+    * Create `tests/` directory for step definitions
+    * Write Gherkin in `.feature` files (one feature per file)
+    * Implement step definitions using `@given`, `@when`, `@then` decorators
+    * Run: `pytest` (automatically discovers and runs BDD tests)
+  * Benefits over nbbdd
+    * Uses pytest fixtures directly - no separate test framework
+    * Reuse unit test fixtures in BDD scenarios
+    * Standard pytest plugins work (pytest-splinter for browser testing)
+    * Step definitions are just Python functions with decorators
+    * Powerful parametrization with Scenario Outlines
   * from user stories in ## Features > User stories > Tasks heirarchy
   * future: coverage analysis
 ## Device tests

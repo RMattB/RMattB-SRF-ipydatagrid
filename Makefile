@@ -1,6 +1,6 @@
 # Makefile for datagrid-react project
 
-.PHONY: lint test clean install notebook
+.PHONY: lint test clean install notebook test-bdd init-bdd
 
 lint:
 	@./scripts/lint.sh
@@ -12,12 +12,27 @@ help:
 	@echo "  make install   - Install dependencies"
 	@echo "  make notebook  - Create and open Jupyter notebook"
 	@echo "  make clean     - Clean build artifacts"
+	@echo "  make init-bdd  - Initialize pytest-bdd structure"
+	@echo "  make test-bdd  - Run behavioral tests"
 	@echo ""
 	@echo "For linting help: ./scripts/lint.sh --help"
 
 test:
 	@echo "Running tests..."
-	@# Add test commands here
+	@.venv/bin/pytest tests/ -v
+
+init-bdd:
+	@echo "Initializing pytest-bdd structure..."
+	@mkdir -p features tests/step_defs
+	@touch tests/__init__.py tests/step_defs/__init__.py
+	@echo "✓ Created features/ and tests/step_defs/ directories"
+	@echo "  Put .feature files in features/"
+	@echo "  Put step definitions in tests/step_defs/"
+	@echo "  Run tests with: make test-bdd"
+
+test-bdd:
+	@echo "Running behavioral tests..."
+	@.venv/bin/pytest tests/ -v --tb=short
 
 install:
 	@echo "Installing dependencies..."
@@ -28,7 +43,7 @@ install:
 	@echo ""
 	@echo "Python dependencies (required):"
 	@.venv/bin/pip install --upgrade pip
-	@.venv/bin/pip install ipyreact ipydatagrid pandas jupyterlab jupyterlite nbformat || .venv/bin/pip install -r requirements.txt || echo "⚠ Failed to install Python dependencies"
+	@.venv/bin/pip install ipyreact ipydatagrid pandas jupyterlab jupyterlite nbformat pytest-bdd pytest-splinter || .venv/bin/pip install -r requirements.txt || echo "⚠ Failed to install Python dependencies"
 	@echo ""
 	@echo "Node.js dependencies (optional - for dev tooling only):"
 	@if [ -f "$$HOME/.nvm/nvm.sh" ]; then \
