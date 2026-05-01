@@ -182,7 +182,6 @@
   * js
   * coverage analysis
 ## Behavioral tests
-  * https://github.com/>[redacted]/nbbdd
   * from user stories in ## Features > User stories > Tasks heirarchy
   * future: coverage analysis
 ## Device tests
