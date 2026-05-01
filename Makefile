@@ -1,6 +1,6 @@
 # Makefile for datagrid-react project
 
-.PHONY: lint test clean install notebook test-bdd init-bdd
+.PHONY: lint test clean install notebook test-bdd init-bdd test-notebook lint-notebook build-lab
 
 lint:
 	@./scripts/lint.sh
@@ -14,6 +14,9 @@ help:
 	@echo "  make clean     - Clean build artifacts"
 	@echo "  make init-bdd  - Initialize pytest-bdd structure"
 	@echo "  make test-bdd  - Run behavioral tests"
+	@echo "  make test-notebook - Run notebook cell tests"
+	@echo "  make lint-notebook - Lint notebook cells"
+	@echo "  make build-lab     - Build JupyterLab extensions (requires node.js)"
 	@echo ""
 	@echo "For linting help: ./scripts/lint.sh --help"
 
@@ -34,6 +37,18 @@ test-bdd:
 	@echo "Running behavioral tests..."
 	@.venv/bin/pytest tests/ -v --tb=short
 
+test-notebook:
+	@echo "Running notebook cell tests..."
+	@.venv/bin/nbcelltests test $$(pwd)/notebook.ipynb
+
+lint-notebook:
+	@echo "Linting notebook cells..."
+	@.venv/bin/nbcelltests lint notebook.ipynb
+
+build-lab:
+	@echo "Building JupyterLab extensions (this may take a few minutes)..."
+	@.venv/bin/jupyter lab build
+
 install:
 	@echo "Installing dependencies..."
 	@echo ""
@@ -43,7 +58,11 @@ install:
 	@echo ""
 	@echo "Python dependencies (required):"
 	@.venv/bin/pip install --upgrade pip
-	@.venv/bin/pip install ipyreact ipydatagrid pandas jupyterlab jupyterlite nbformat pytest-bdd pytest-splinter || .venv/bin/pip install -r requirements.txt || echo "⚠ Failed to install Python dependencies"
+	@.venv/bin/pip install ipyreact ipydatagrid pandas jupyterlab jupyterlite nbformat pytest-bdd pytest-splinter nbcelltests || .venv/bin/pip install -r requirements.txt || echo "⚠ Failed to install Python dependencies"
+	@echo ""
+	@echo "Enabling nbcelltests extension..."
+	@.venv/bin/jupyter serverextension enable --py nbcelltests --sys-prefix || true
+	@echo "  To use nbcelltests in JupyterLab, run: jupyter lab build"
 	@echo ""
 	@echo "Node.js dependencies (optional - for dev tooling only):"
 	@if [ -f "$$HOME/.nvm/nvm.sh" ]; then \

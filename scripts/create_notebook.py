@@ -3,12 +3,20 @@
 Create a Jupyter notebook with starter code for the datagrid-react project.
 """
 
+import os
+
 import nbformat
 from nbformat.v4 import new_code_cell, new_notebook
 
 
 def create_notebook(output_path="notebook.ipynb"):
     """Create a Jupyter notebook with sample data grid code."""
+
+    # Check if notebook already exists
+    if os.path.exists(output_path):
+        print(f"ℹ Notebook {output_path} already exists, skipping creation")
+        print(f"  To recreate, delete {output_path} first")
+        return
 
     # Create new notebook
     nb = new_notebook()

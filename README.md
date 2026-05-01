@@ -201,6 +201,37 @@
     * Powerful parametrization with Scenario Outlines
   * from user stories in ## Features > User stories > Tasks heirarchy
   * future: coverage analysis
+## Notebook cell tests
+  * https://github.com/jpmorganchase/nbcelltests
+  * Setup
+    * Install: `make install` (includes nbcelltests)
+    * Build JupyterLab extensions: `make build-lab` (requires node.js, run once after install)
+      * Stop JupyterLab first if running (Ctrl+C)
+      * Takes a few minutes to compile TypeScript extensions
+    * Open JupyterLab: `make notebook`
+    * Verify nbcelltests extension is installed:
+      * Click the leftmost puzzle piece icon
+      * For the warning "The JupyterLab development team is excited to have a robust third-party extension community. However, we do not review third-party extensions, and some extensions may introduce security risks or contain malicious code that runs on your machine. Moreover in order to work, this panel needs to fetch data from web services. Do you agree to activate this feature?" click Yes
+      * Review the Installed section to verify that nbcelltests is listed
+    * Access nbcelltests UI (Property Inspector):
+      * Click the gear icon in the far upper right of the UI, or
+      * Use View menu → Show Property Inspector
+    * Write tests in cell metadata using Property Inspector
+      * Select a cell in the notebook
+      * Add test code in the Property Inspector panel
+      * Click the save button to save the test to cell metadata
+      * Save notebook (Ctrl+S)
+      * Stop JupyterLab in terminal (Ctrl+C)
+    * Run tests: `make test-notebook`
+    * Lint notebook: `make lint-notebook`
+    * To add more tests, restart with `make notebook` and repeat
+  * Features
+    * Cell-by-cell unit testing with mocks and assertions
+    * Tests stored in cell metadata (travels with notebook)
+    * Use `%cell` magic to inject cell content into test
+    * Lint checks: max lines per cell, max cells, max functions/classes
+    * Coverage checking: percentage of cells tested
+    * Designed for linearly executed production notebooks
 ## Device tests
   * mobile
   * tablet - mobile landscape
@@ -229,3 +260,4 @@
       * Or use Semgrep for multi-language AST-based pattern matching
     * See LINTING.md and TERMINOLOGY.md for current implementation
   * Add cols for notes label and value 1, 2, 3
+  * did you follow this advice in the nbcelltests readme?:  (Note: if using in an environment, you might wish to add --sys-prefix to the serverextension command.)

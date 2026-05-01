@@ -12,6 +12,7 @@ Ease farm data input bottleneck with: spreadsheet UX, outliners, version control
 ## Tech Stack
 **Required:** Python 3.9+, IPyReact, ipydatagrid, pandas, JupyterLab, JupyterLite  
 **Optional:** Node.js (dev tooling only), nvm  
+**Testing:** pytest-bdd (behavioral), nbcelltests (notebook cells), pytest-splinter (browser)  
 **Why IPyReact:** Active maintenance, JupyterLite support, zero build setup, widget composition. See threads/react-integration-comparison.md
 
 ## Critical Conventions
@@ -32,8 +33,12 @@ Ease farm data input bottleneck with: spreadsheet UX, outliners, version control
 ```bash
 make install          # Create venv, install deps
 source .venv/bin/activate
-make notebook         # Create and open notebook
+make notebook         # Create and open notebook (preserves existing)
 make lint            # Run all linters
+make test-bdd        # Run behavioral tests
+make test-notebook   # Run notebook cell tests
+make lint-notebook   # Lint notebook cells
+make build-lab       # Build JupyterLab extensions (stop JupyterLab first)
 ```
 
 ## Key Decisions
@@ -43,11 +48,12 @@ make lint            # Run all linters
 3. **CSS Standardization** (2026-04-28) - rem/HSL for accessibility
 4. **Version Management** - Test-first, pin working versions in requirements.txt
 5. **Git Editor** - `git config --global core.editor nano` (user only, not Claude LLM)
+6. **Testing Tools** (2026-05-01) - pytest-bdd for behavioral (Gherkin), nbcelltests for cell tests
 
 ## Current Status
-**Completed:** Project structure, tech stack, research, linting infrastructure, docs, sample data  
-**In Progress:** User stories (Feature: Read), notebook implementation  
-**Not Started:** IPyReact implementation, React augmentation, version control features, unit/behavioral tests
+**Completed:** Project structure, tech stack, research, linting, docs, sample data, testing frameworks (pytest-bdd, nbcelltests)  
+**In Progress:** User stories (Feature: Read), notebook implementation, writing behavioral tests  
+**Not Started:** IPyReact implementation, React augmentation, version control features
 
 ## Feature Roadmap
 1. **Read** - Display grid, load CSV data ✅
@@ -60,6 +66,8 @@ make lint            # Run all linters
 ## TODO
 1. AST-based string checking (grep misses single quotes, f-strings, docstrings)
 2. Add notes columns (label + values 1,2,3)
+3. Fill in pytest-bdd step definitions (currently TODOs)
+4. Add more nbcelltests cell tests to notebook
 
 ## Claude LLM Limitations
 
@@ -96,7 +104,8 @@ datagrid-react/
 ├── README.md, GETTING_STARTED.md, TERMINOLOGY.md, LINTING.md
 ├── Makefile, .nvmrc, .gitignore
 ├── scripts/ (lint.sh, create_notebook.py)
-├── tests/ (samples.csv)
+├── features/ (Gherkin .feature files)
+├── tests/ (step_defs/, samples.csv)
 ├── threads/ (conversation logs, research)
 └── memory/ (this file)
 ```
@@ -110,12 +119,15 @@ datagrid-react/
 - 2026-04-27: React integration research
 - 2026-04-28: Gherkin fixes, CSS standardization
 - 2026-04-29: Terminology linting, development setup
+- 2026-04-30: nbbdd experiment (reverted), git workflow
+- 2026-05-01: pytest-bdd and nbcelltests setup
 
 ## Context Stats
 | Date | Tokens Used | Remaining | % | Notes |
 |------|-------------|-----------|---|-------|
 | 2026-04-28 | 101,163 | 98,837 | 51% | CSS work |
 | 2026-04-29 | 140,629 | 59,371 | 70% | Linting setup |
+| 2026-05-01 | 157,993 | 42,007 | 79% | Testing tools setup |
 
 ## Agent Guidelines
 Source: `>~/.claude/agents.md`  
@@ -127,4 +139,23 @@ Source: `>~/.claude/agents.md`
 - **Markdown:** ATX headings (no blank lines after, no trailing colons), asterisks for lists, 2-space indent, indent text under headings
 - **Testing:** Behavioral TDD with Gherkin, Selenium for browser output
 
-**Last Updated:** 2026-04-29 by Claude LLM
+## Testing Tools (Added 2026-05-01)
+
+### pytest-bdd (Behavioral Testing)
+- **Setup:** `make init-bdd`, `make install`
+- **Run:** `make test-bdd`
+- **Format:** Gherkin features + Python step definitions
+- **Location:** `features/*.feature`, `tests/step_defs/*.py`
+- **Status:** Working, 2 example scenarios passing
+
+### nbcelltests (Notebook Cell Testing)
+- **Setup:** `make install`, `make build-lab` (stop JupyterLab first)
+- **Run:** `make test-notebook`, `make lint-notebook`
+- **UI:** Property Inspector (gear icon, upper right in JupyterLab)
+- **Format:** Tests in cell metadata (travel with notebook)
+- **Workflow:** Run cells → select cell → add test → save button → save notebook → stop JupyterLab → run tests
+- **Status:** Working, lint functional, test passing
+- **Fix:** Use absolute path `$$(pwd)/notebook.ipynb` in Makefile
+- **Note:** `scripts/create_notebook.py` preserves existing notebook
+
+**Last Updated:** 2026-05-01 by Claude LLM
