@@ -72,8 +72,8 @@ make install
 
 This will:
 * Create Python virtual environment at `.venv/`
-* Install Python packages: ipyreact, ipydatagrid, pandas, jupyterlab, jupyterlite, nbformat
-* Install Node.js packages (if package.json exists)
+* Install Python packages: ipyreact, ipydatagrid, pandas, jupyterlab, jupyterlite, nbformat, pytest-bdd, pytest-splinter, nbcelltests
+* Install Node.js packages if `package.json` exists (currently not in use, reserved for future ESLint/Prettier)
 
 ### 5. Activate Virtual Environment
 ```bash
@@ -113,7 +113,7 @@ import pandas as pd
 
 # Load sample data
 df = pd.read_csv("tests/samples.csv")
-grid = DataGrid(df)
+grid = DataGrid(df, base_column_size=(6*16))
 grid
 ```
 
@@ -128,7 +128,15 @@ See `LINTING.md` for details.
 
 ### Run Tests
 ```bash
-make test
+make test          # Run all pytest tests
+make test-bdd      # Run behavioral tests (pytest-bdd)
+make test-notebook # Run notebook cell tests (nbcelltests)
+make lint-notebook # Lint notebook cells
+```
+
+### Build JupyterLab Extensions (Optional)
+```bash
+make build-lab     # Required for nbcelltests UI (stop JupyterLab first)
 ```
 
 ### Clean Build Artifacts
