@@ -113,18 +113,39 @@ can claude make an example of a celltest for the existence of the second cell's 
 
 ### Claude LLM
 Provided comprehensive test example for DataGrid verification:
+
 ```python
+# Test for cell 0 - verify DataGrid was created successfully
 %cell
 
+# After cell execution, verify the grid object exists and is correct type
 assert 'grid' in locals(), "DataGrid object 'grid' should exist"
 assert isinstance(grid, DataGrid), "grid should be a DataGrid instance"
+
+# Verify the grid has data
 assert grid.data is not None, "DataGrid should have data loaded"
 
-expected_columns = ['category', 'item or task', 'supplier', ...]
-assert list(grid.data.columns) == expected_columns
+# Verify data was loaded from CSV with correct columns
+expected_columns = ['category', 'item or task', 'supplier', 'each', 'qty', 'ext', 'shipping', 'notes', 'urgency', 'importance', 'sop']
+assert list(grid.data.columns) == expected_columns, f"Expected columns {expected_columns}"
+
+# Verify we have the expected number of rows
 assert len(grid.data) == 2, "Should have 2 rows from samples.csv"
-assert grid.data.loc[0, 'category'] == 'example'
+
+# Verify first row data
+assert grid.data.loc[0, 'category'] == 'example', "First row category should be 'example'"
+assert grid.data.loc[0, 'item or task'] == 'cover fence berms with barrier', "First row task is correct"
 ```
+
+**Usage instructions:**
+1. Run the Jupyter cell first to create the DataGrid
+2. Select the cell in JupyterLab
+3. Open Property Inspector (gear icon, upper right)
+4. Paste the test code above into the test area
+5. Click save button in Property Inspector
+6. Save notebook (Ctrl+S)
+7. Stop JupyterLab (Ctrl+C)
+8. Run `make test-notebook` to verify test passes
 
 ### User
 shouldn't i run all cells first, then put the test in the cell with the datagrid?
