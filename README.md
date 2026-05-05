@@ -249,6 +249,7 @@
   * ISO 27001
   * supply chain dependencies
 ## To do later
+  * before pushing, switch to a feature branch to enable refactoring before main
   * Improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
     * AST-based checking would catch:
