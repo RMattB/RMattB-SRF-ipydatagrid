@@ -72,5 +72,8 @@ Thumbs.db
 # Keep Vale vocab files (custom terminology)
 !.vale/styles/Vocab/datagrid/
 
+# Screen recording frames of .nbcelltests-demo
+.nbcelltests-demo
+
 # Git
 *.orig

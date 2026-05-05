@@ -15,6 +15,7 @@ help:
 	@echo "  make init-bdd  - Initialize pytest-bdd structure"
 	@echo "  make test-bdd  - Run behavioral tests"
 	@echo "  make test-notebook - Run notebook cell tests"
+	@echo "  make show-notebook-tests - Display test code from notebook"
 	@echo "  make lint-notebook - Lint notebook cells"
 	@echo "  make build-lab     - Build JupyterLab extensions (requires node.js)"
 	@echo ""
@@ -40,6 +41,16 @@ test-bdd:
 test-notebook:
 	@echo "Running notebook cell tests..."
 	@.venv/bin/nbcelltests test $$(pwd)/notebook.ipynb
+
+test-notebook-fresh:
+	@echo "Running notebook cell tests (fresh - no cache)..."
+	@rm -rf .pytest_cache __pycache__ _notebook_test.py
+	@.venv/bin/nbcelltests test $$(pwd)/notebook.ipynb
+
+show-notebook-tests:
+	@echo "Tests in notebook cells:"
+	@echo ""
+	@python3 -c "import json; nb=json.load(open('notebook.ipynb')); [print(f'Cell {i}:\n' + ''.join(cell.get('metadata', {}).get('tests', []))) for i, cell in enumerate(nb['cells']) if cell.get('metadata', {}).get('tests')]"
 
 lint-notebook:
 	@echo "Linting notebook cells..."

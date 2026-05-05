@@ -1,0 +1,43 @@
+diff --git a/Makefile b/Makefile
+index 389577b..d8fa9b9 100644
+--- a/Makefile
++++ b/Makefile
+@@ -15,6 +15,7 @@ help:
+ 	@echo "  make init-bdd  - Initialize pytest-bdd structure"
+ 	@echo "  make test-bdd  - Run behavioral tests"
+ 	@echo "  make test-notebook - Run notebook cell tests"
++	@echo "  make show-notebook-tests - Display test code from notebook"
+ 	@echo "  make lint-notebook - Lint notebook cells"
+ 	@echo "  make build-lab     - Build JupyterLab extensions (requires node.js)"
+ 	@echo ""
+@@ -41,6 +42,16 @@ test-notebook:
+ 	@echo "Running notebook cell tests..."
+ 	@.venv/bin/nbcelltests test $$(pwd)/notebook.ipynb
+ 
++test-notebook-fresh:
++	@echo "Running notebook cell tests (fresh - no cache)..."
++	@rm -rf .pytest_cache __pycache__ _notebook_test.py
++	@.venv/bin/nbcelltests test $$(pwd)/notebook.ipynb
++
++show-notebook-tests:
++	@echo "Tests in notebook cells:"
++	@echo ""
++	@python3 -c "import json; nb=json.load(open('notebook.ipynb')); [print(f'Cell {i}:\n' + ''.join(cell.get('metadata', {}).get('tests', []))) for i, cell in enumerate(nb['cells']) if cell.get('metadata', {}).get('tests')]"
++
+ lint-notebook:
+ 	@echo "Linting notebook cells..."
+ 	@.venv/bin/nbcelltests lint notebook.ipynb
+diff --git a/notebook.ipynb b/notebook.ipynb
+index 3202af9..25f9840 100644
+--- a/notebook.ipynb
++++ b/notebook.ipynb
+@@ -13,6 +13,9 @@
+      "# After cell execution, verify the grid object exists and is correct type\n",
+      "assert 'grid' in locals(), \"DataGrid object 'grid' should exist\"\n",
+      "assert isinstance(grid, DataGrid), \"grid should be a DataGrid instance\"\n",
++     "\n",
++     "# Verify first column name from CSV\n",
++     "assert grid.data.columns[0] == 'category', f\"First column should be 'category', got '{grid.data.columns[0]}'\"\n",
+      "\n"
+     ]
+    },
