@@ -28,6 +28,7 @@
   * maintainability
   * accessibility
   * easily self hostable
+  * easily deployable as 1 static file usable in shopify page
 ## Nice to have requirements
   * offline support
     * bidirectional sync when network available
@@ -51,7 +52,6 @@
     * high & low rain 24h prep suggestions
     * high & low temp 24h prep suggestions
     * high & low wind 24h prep suggestions
-  * easily deployable as 1 static file usable in shopify page
 ## Tech stack
   * usable in JupyterLab
   * usable in JupyterLite
@@ -225,6 +225,10 @@
       * Save notebook (Ctrl+S)
       * Stop JupyterLab in terminal (Ctrl+C)
     * Run tests: `make test-notebook`
+      * Reads notebook cells and metadata
+      * Generates `_notebook_test.py` (unittest file)
+      * Executes tests with pytest
+      * Each test method includes all previous cells' code for sequential context
     * Lint notebook: `make lint-notebook`
     * To add more tests, restart with `make notebook` and repeat
   * Features
