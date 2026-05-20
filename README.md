@@ -30,6 +30,16 @@
   * easily self hostable
   * easily deployable as 1 static file usable in shopify page
 ## Nice to have requirements
+  * field types / formats
+    * rich text, stored as md
+    * float, definable sig digits
+    * currency
+    * date-time
+    * link
+    * taxonomy term
+    * image, thumb
+    * audio, play
+    * arithmetic formulae
   * offline support
     * bidirectional sync when network available
     * sync conflict flagging & manual resolution queue
@@ -54,9 +64,9 @@
     * high & low wind 24h prep suggestions
 ## Tech stack
   * usable in JupyterLab
-  * usable in JupyterLite
+  * later usable in JupyterLite
   * built with React
-  * built with IPyReact, not: Jupyter-React, Jupyter UI, Solara, Panel (HoloViz), ReactPy, Marimo, Custom JupyterLab Extension, jupyter-dash (Plotly)
+  * built with IPyReact, not: "Jupyter UI", "Jupyter-React", Solara, Panel (HoloViz), ReactPy, Marimo, Custom JupyterLab Extension, Plotly (jupyter-dash)
   * stored in GitLab CI
 ## Features > User stories > Tasks heirarchy
 ### Feature: Read
@@ -197,7 +207,7 @@
     * Run: `pytest` (automatically discovers and runs BDD tests)
   * Benefits over nbbdd
     * Uses pytest fixtures directly - no separate test framework
-    * Reuse unit test fixtures in BDD scenarios
+    * **Reuse unit test fixtures in BDD scenarios**
     * Standard pytest plugins work (pytest-splinter for browser testing)
     * Step definitions are just Python functions with decorators
     * Powerful parametrization with Scenario Outlines
@@ -269,3 +279,19 @@
   * Add cols for notes label and value 1, 2, 3
   * did you follow this advice in the nbcelltests readme?:  (Note: if using in an environment, you might wish to add --sys-prefix to the serverextension command.)
   * Vale config missing** (`.vale.ini`) - Lint script handles gracefully
+  * IPyReact is React 18 only, are we pinned?  https://github.com/widgetti/ipyreact#which-version-of-react-do-you-use
+  * test edit
+  * compare & contrast storing tests of notebook contents in
+      notebook annotations (& running tests in-notebook? adds noise)
+      python files
+      gherkin step definitions
+      maybe a kind of hybrid or compilation would give both step defs & coverage
+  * notebooks pytest -v test.py
+      can list the passing test functions?
+      why not when we tried earlier?
+  * ahh, nbcelltests depends on testbook
+      https://www.youtube.com/watch?v=4BFytJoOmOA&t=1319s
+      need arch diagram of what nbcelltests is doing on top of it
+      plantuml already installed locally?
+      rationale
+      why use one over the other
