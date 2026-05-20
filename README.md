@@ -263,7 +263,7 @@
   * ISO 27001
   * supply chain dependencies
 ## To do later
-  * before pushing, switch to a feature branch to enable refactoring before main
+  * ~~before pushing, switch to a feature branch to enable refactoring before main~~
   * Improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
     * AST-based checking would catch:
@@ -280,7 +280,6 @@
   * did you follow this advice in the nbcelltests readme?:  (Note: if using in an environment, you might wish to add --sys-prefix to the serverextension command.)
   * Vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * IPyReact is React 18 only, are we pinned?  https://github.com/widgetti/ipyreact#which-version-of-react-do-you-use
-  * test edit
   * compare & contrast storing tests of notebook contents in
       notebook annotations (& running tests in-notebook? adds noise)
       python files
@@ -289,8 +288,9 @@
   * notebooks pytest -v test.py
       can list the passing test functions?
       why not when we tried earlier?
-  * ahh, nbcelltests depends on testbook
+  * ahh, nbcelltests depends on testbook?
       https://www.youtube.com/watch?v=4BFytJoOmOA&t=1319s
+      https://github.com/jpmorganchase/nbcelltests/issues/196
       need arch diagram of what nbcelltests is doing on top of it
       plantuml already installed locally?
       rationale

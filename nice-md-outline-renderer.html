@@ -9,9 +9,9 @@
         />
         <meta http-equiv="Pragma" content="no-cache" />
         <meta http-equiv="Expires" content="0" />
-        <title>Indent Test - CommonMark Rendering</title>
+        <title>outline idented - GFM Rendering</title>
         <!-- To change which markdown file is loaded, set the MARKDOWN_FILE variable in the script section below -->
-        <script src="https://cdn.jsdelivr.net/npm/commonmark@0.31.2/dist/commonmark.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/marked@13.0.3/marked.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/tocbot@4.25.0/dist/tocbot.min.js"></script>
         <link
             rel="stylesheet"
@@ -250,10 +250,7 @@
 
                     const markdownContent = await response.text();
 
-                    const reader = new commonmark.Parser();
-                    const writer = new commonmark.HtmlRenderer();
-                    const parsed = reader.parse(markdownContent);
-                    const result = writer.render(parsed);
+                    const result = marked.parse(markdownContent, { gfm: true });
 
                     contentDiv.innerHTML = result;
 
