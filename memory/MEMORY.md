@@ -130,14 +130,8 @@ datagrid-react/
 | 2026-05-01 | 157,993 | 42,007 | 79% | Testing tools setup |
 
 ## Agent Guidelines
-Source: `>~/.claude/agents.md`  
-- Refer to self as "Claude LLM"
-- **Thread logs:** Daily files in /threads, silently update after each exchange, include context stats
-- **End of day:** Update with last 4 hours content even if after midnight
-- **Context file changes:** Backup with `.md-YYYY-MM-DD-three-word-summary`
-- **Tone:** Easy on exclamation points, witty puns marked as intended
-- **Markdown:** ATX headings (no blank lines after, no trailing colons), asterisks for lists, 2-space indent, indent text under headings
-- **Testing:** Behavioral TDD with Gherkin, Selenium for browser output
+Source: `>~/.claude/agents.md`
+Do not copy contents of `>~/.claude/agents.md` into this file. Read it directly when needed.
 
 ## Testing Tools (Added 2026-05-01)
 
