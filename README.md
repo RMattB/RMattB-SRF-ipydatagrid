@@ -65,8 +65,8 @@
 ## Tech stack
   * usable in JupyterLab
   * later usable in JupyterLite
-  * built with React
   * built with IPyReact, not: "Jupyter UI", "Jupyter-React", Solara, Panel (HoloViz), ReactPy, Marimo, Custom JupyterLab Extension, Plotly (jupyter-dash)
+  * built with React 18 (pinned to ^18.2.0 via JupyterLab staging resolutions; IPyReact 0.5.0 supports React 18 only)
   * stored in GitLab CI
 ## Features > User stories > Tasks heirarchy
 ### Feature: Read
@@ -264,6 +264,26 @@
   * supply chain dependencies
 ## To do later
   * ~~before pushing, switch to a feature branch to enable refactoring before main~~
+  * ~~IPyReact is React 18 only, are we pinned?  https://github.com/widgetti/ipyreact#which-version-of-react-do-you-use~~
+  * compare & contrast storing tests of notebook contents in
+    * notebook annotations (& running tests in-notebook? adds noise)
+    * python files
+    * gherkin step definitions
+    * maybe a kind of hybrid or compilation would give both step defs & coverage
+  * ahh, nbcelltests depends on testbook?
+    * https://www.youtube.com/watch?v=4BFytJoOmOA&t=1319s
+    * https://github.com/jpmorganchase/nbcelltests/issues/196
+    * need arch diagram of what nbcelltests is doing on top of it
+    * plantuml already installed locally?
+    * rationale
+    * why use one over the other
+  * notebooks pytest -v test.py
+    * can list the passing test functions?
+    * why not when we tried earlier?
+  * did you follow this advice in the nbcelltests readme?:  (Note: if using in an environment, you might wish to add --sys-prefix to the serverextension command.)
+  * Add cols for subcategory and sub-subcategory
+  * Add cols for notes label and value 1, 2, 3
+  * Vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * Improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
     * AST-based checking would catch:
@@ -276,22 +296,3 @@
       * JavaScript: Use `acorn` or `@babel/parser` to check string literals
       * Or use Semgrep for multi-language AST-based pattern matching
     * See LINTING.md and TERMINOLOGY.md for current implementation
-  * Add cols for notes label and value 1, 2, 3
-  * did you follow this advice in the nbcelltests readme?:  (Note: if using in an environment, you might wish to add --sys-prefix to the serverextension command.)
-  * Vale config missing** (`.vale.ini`) - Lint script handles gracefully
-  * IPyReact is React 18 only, are we pinned?  https://github.com/widgetti/ipyreact#which-version-of-react-do-you-use
-  * compare & contrast storing tests of notebook contents in
-      notebook annotations (& running tests in-notebook? adds noise)
-      python files
-      gherkin step definitions
-      maybe a kind of hybrid or compilation would give both step defs & coverage
-  * notebooks pytest -v test.py
-      can list the passing test functions?
-      why not when we tried earlier?
-  * ahh, nbcelltests depends on testbook?
-      https://www.youtube.com/watch?v=4BFytJoOmOA&t=1319s
-      https://github.com/jpmorganchase/nbcelltests/issues/196
-      need arch diagram of what nbcelltests is doing on top of it
-      plantuml already installed locally?
-      rationale
-      why use one over the other
