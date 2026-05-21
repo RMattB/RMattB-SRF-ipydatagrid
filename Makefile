@@ -1,6 +1,6 @@
 # Makefile for datagrid-react project
 
-.PHONY: lint test clean install notebook test-bdd init-bdd test-notebook lint-notebook build-lab
+.PHONY: lint test clean install notebook test-bdd init-bdd test-notebook
 
 lint:
 	@./scripts/lint.sh
@@ -14,10 +14,7 @@ help:
 	@echo "  make clean     - Clean build artifacts"
 	@echo "  make init-bdd  - Initialize pytest-bdd structure"
 	@echo "  make test-bdd  - Run behavioral tests"
-	@echo "  make test-notebook - Run notebook cell tests"
-	@echo "  make show-notebook-tests - Display test code from notebook"
-	@echo "  make lint-notebook - Lint notebook cells"
-	@echo "  make build-lab     - Build JupyterLab extensions (requires node.js)"
+	@echo "  make test-notebook - Run notebook tests (testbook)"
 	@echo ""
 	@echo "For linting help: ./scripts/lint.sh --help"
 
@@ -39,26 +36,13 @@ test-bdd:
 	@.venv/bin/pytest tests/ -v --tb=short
 
 test-notebook:
-	@echo "Running notebook cell tests..."
-	@.venv/bin/nbcelltests test $$(pwd)/notebook.ipynb
+	@echo "Running notebook tests with testbook..."
+	@.venv/bin/pytest tests/test_notebook.py -v
 
 test-notebook-fresh:
-	@echo "Running notebook cell tests (fresh - no cache)..."
-	@rm -rf .pytest_cache __pycache__ _notebook_test.py
-	@.venv/bin/nbcelltests test $$(pwd)/notebook.ipynb
-
-show-notebook-tests:
-	@echo "Tests in notebook cells:"
-	@echo ""
-	@python3 -c "import json; nb=json.load(open('notebook.ipynb')); [print(f'Cell {i}:\n' + ''.join(cell.get('metadata', {}).get('tests', []))) for i, cell in enumerate(nb['cells']) if cell.get('metadata', {}).get('tests')]"
-
-lint-notebook:
-	@echo "Linting notebook cells..."
-	@.venv/bin/nbcelltests lint notebook.ipynb
-
-build-lab:
-	@echo "Building JupyterLab extensions (this may take a few minutes)..."
-	@.venv/bin/jupyter lab build
+	@echo "Running notebook tests (fresh - no cache)..."
+	@rm -rf .pytest_cache __pycache__
+	@.venv/bin/pytest tests/test_notebook.py -v
 
 install:
 	@echo "Installing dependencies..."
@@ -69,11 +53,8 @@ install:
 	@echo ""
 	@echo "Python dependencies (required):"
 	@.venv/bin/pip install --upgrade pip
-	@.venv/bin/pip install ipyreact ipydatagrid pandas jupyterlab jupyterlite nbformat pytest-bdd pytest-splinter nbcelltests || .venv/bin/pip install -r requirements.txt || echo "⚠ Failed to install Python dependencies"
+	@.venv/bin/pip install ipyreact ipydatagrid pandas jupyterlab jupyterlite nbformat pytest-bdd pytest-splinter testbook ipykernel || .venv/bin/pip install -r requirements.txt || echo "⚠ Failed to install Python dependencies"
 	@echo ""
-	@echo "Enabling nbcelltests extension..."
-	@.venv/bin/jupyter serverextension enable --py nbcelltests --sys-prefix || true
-	@echo "  To use nbcelltests in JupyterLab, run: jupyter lab build"
 	@echo ""
 	@echo "Node.js dependencies (optional - for dev tooling only):"
 	@if [ -f "$$HOME/.nvm/nvm.sh" ]; then \

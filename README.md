@@ -213,41 +213,17 @@
     * Powerful parametrization with Scenario Outlines
   * from user stories in ## Features > User stories > Tasks heirarchy
   * future: coverage analysis
-## Notebook cell tests
-  * https://github.com/jpmorganchase/nbcelltests
+## Notebook tests
+  * https://github.com/nteract/testbook
+  * Tests live in `tests/test_notebook.py`, not in notebook metadata
   * Setup
-    * Install: `make install` (includes nbcelltests)
-    * Build JupyterLab extensions: `make build-lab` (requires node.js, run once after install)
-      * Stop JupyterLab first if running (Ctrl+C)
-      * Takes a few minutes to compile TypeScript extensions
-    * Open JupyterLab: `make notebook`
-    * Verify nbcelltests extension is installed:
-      * Click the leftmost puzzle piece icon
-      * For the warning "The JupyterLab development team is excited to have a robust third-party extension community. However, we do not review third-party extensions, and some extensions may introduce security risks or contain malicious code that runs on your machine. Moreover in order to work, this panel needs to fetch data from web services. Do you agree to activate this feature?" click Yes
-      * Review the Installed section to verify that nbcelltests is listed
-    * Access nbcelltests UI (Property Inspector):
-      * Click the gear icon in the far upper right of the UI, or
-      * Use View menu → Show Property Inspector
-    * Write tests in cell metadata using Property Inspector
-      * Select a cell in the notebook
-      * Add test code in the Property Inspector panel
-      * Click the save button to save the test to cell metadata
-      * Save notebook (Ctrl+S)
-      * Stop JupyterLab in terminal (Ctrl+C)
-    * Run tests: `make test-notebook`
-      * Reads notebook cells and metadata
-      * Generates `_notebook_test.py` (unittest file)
-      * Executes tests with pytest
-      * Each test method includes all previous cells' code for sequential context
-    * Lint notebook: `make lint-notebook`
-    * To add more tests, restart with `make notebook` and repeat
+    * Install: `make install` (includes testbook)
+  * Run: `make test-notebook`
   * Features
-    * Cell-by-cell unit testing with mocks and assertions
-    * Tests stored in cell metadata (travels with notebook)
-    * Use `%cell` magic to inject cell content into test
-    * Lint checks: max lines per cell, max cells, max functions/classes
-    * Coverage checking: percentage of cells tested
-    * Designed for linearly executed production notebooks
+    * Standard pytest file - no notebook metadata noise
+    * Uses `tb.value("expression")` to evaluate expressions in the notebook kernel
+    * Executes notebook cells, then asserts against kernel state
+    * Reuses pytest fixtures alongside BDD step definitions
 ## Device tests
   * mobile
   * tablet - mobile landscape
@@ -265,25 +241,31 @@
 ## To do later
   * ~~before pushing, switch to a feature branch to enable refactoring before main~~
   * ~~IPyReact is React 18 only, are we pinned?  https://github.com/widgetti/ipyreact#which-version-of-react-do-you-use~~
-  * compare & contrast storing tests of notebook contents in
-    * notebook annotations (& running tests in-notebook? adds noise)
-    * python files
-    * gherkin step definitions
-    * maybe a kind of hybrid or compilation would give both step defs & coverage
-  * ahh, nbcelltests depends on testbook?
-    * https://www.youtube.com/watch?v=4BFytJoOmOA&t=1319s
-    * https://github.com/jpmorganchase/nbcelltests/issues/196
-    * need arch diagram of what nbcelltests is doing on top of it
-    * plantuml already installed locally?
-    * rationale
-    * why use one over the other
-  * notebooks pytest -v test.py
-    * can list the passing test functions?
-    * why not when we tried earlier?
-  * did you follow this advice in the nbcelltests readme?:  (Note: if using in an environment, you might wish to add --sys-prefix to the serverextension command.)
+  * ~~compare & contrast storing tests of notebook contents in~~
+    * ~~notebook annotations (& running tests in-notebook? adds noise)~~
+    * ~~**python files** - best for this case~~
+    * ~~gherkin step definitions~~
+    * ~~?maybe a kind of hybrid or compilation would give both step defs & coverage?~~
+  * ~~nbcelltests depends on testbook? no, just proposed~~
+    * ~~https://www.youtube.com/watch?v=4BFytJoOmOA&t=1319s~~
+    * ~~https://github.com/jpmorganchase/nbcelltests/issues/196~~
+    * ~~need arch diagram of what nbcelltests is doing on top of it~~
+    * ~~plantuml already installed locally?~~
+    * ~~rationale~~
+    * ~~why use one over the other~~
+  * ~~switch from nbcelltests to testbook, since we don't need the tests to be in the notebook itself~~
+    * ~~done: testbook 0.4.2, tests/test_notebook.py, 5 tests passing~~
+  * ~~did you follow this advice in the nbcelltests readme?:  (Note: if using in an environment, you might wish to add --sys-prefix to the serverextension command.)~~
+  * ~~notebooks pytest -v test.py~~
+    * ~~can list the passing test functions?~~
+    * ~~why not when we tried earlier?~~
+    * ~~it's default now - yay~~
+  * ~~make test fail not matching data~~
+    * ~~non-matching data fails yay~~
   * Add cols for subcategory and sub-subcategory
   * Add cols for notes label and value 1, 2, 3
   * Vale config missing** (`.vale.ini`) - Lint script handles gracefully
+  * requirements.txt if helpful
   * Improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
     * AST-based checking would catch:

@@ -72,7 +72,7 @@ make install
 
 This will:
 * Create Python virtual environment at `.venv/`
-* Install Python packages: ipyreact, ipydatagrid, pandas, jupyterlab, jupyterlite, nbformat, pytest-bdd, pytest-splinter, nbcelltests
+* Install Python packages: ipyreact, ipydatagrid, pandas, jupyterlab, jupyterlite, nbformat, pytest-bdd, pytest-splinter, testbook, ipykernel
 * Install Node.js packages if `package.json` exists (currently not in use, reserved for future ESLint/Prettier)
 
 ### 5. Activate Virtual Environment
@@ -130,13 +130,7 @@ See `LINTING.md` for details.
 ```bash
 make test          # Run all pytest tests
 make test-bdd      # Run behavioral tests (pytest-bdd)
-make test-notebook # Run notebook cell tests (nbcelltests)
-make lint-notebook # Lint notebook cells
-```
-
-### Build JupyterLab Extensions (Optional)
-```bash
-make build-lab     # Required for nbcelltests UI (stop JupyterLab first)
+make test-notebook # Run notebook tests (testbook)
 ```
 
 ### Clean Build Artifacts
