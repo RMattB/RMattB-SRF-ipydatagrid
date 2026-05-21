@@ -75,28 +75,11 @@
     * When I wait for the "category" grid cell to be visible
     * Then I should see the "item or task" grid cell
   * Tasks
-    * start requirements
-    * tech stack dependency management: Python only (Node.js optional for dev tooling like ESLint/Prettier)
-    * tech stack dependency version constraints
-      * Start with latest stable versions
-      * Test compatibility in development environment
-        ```python
-        # Create minimal test notebook
-        import ipyreact
-        import ipydatagrid
-        from ipydatagrid import DataGrid
-        import pandas as pd
-
-        # Try to render something
-        grid = DataGrid(pd.DataFrame({'test': [1,2,3]}))
-        grid  # Does it display?
-        ```
-      * Pin working versions in requirements.txt
-      * Document tested combinations in COMPATIBILITY.md
-      * Review quarterly for security updates
-    * create and open a notebook
-    * populate column headings from: category, item or task, supplier, each, qty, ext, shipping, notes, urgency, importance, sop
-    * save this as the default notebook ipynb file
+    * ~~start requirements~~
+    * ~~tech stack dependency management: Python only (Node.js optional for dev tooling like ESLint/Prettier)~~
+    * ~~create and open a notebook~~
+    * ~~populate column headings from: category, item or task, supplier, each, qty, ext, shipping, notes, urgency, importance, sop~~
+    * ~~save this as the default notebook ipynb file~~
   #### Scenario: As a user, I want to read data from a row
     * Given I can see row 2
     * Then I should see "example" in the "category" column
@@ -111,7 +94,7 @@
     * And I should see "4" in the "importance" column
     * And I should see "new" in the "sop" column
   * Tasks
-    * programatically import sample data from /tests/samples.csv
+    * ~~programatically import sample data from /tests/samples.csv~~
 ### Feature: Update
   #### Scenario: As a user, I want to update grid cell values
     * Given I am focused on col 1 in row 3
@@ -262,11 +245,10 @@
     * ~~it's default now - yay~~
   * ~~make test fail not matching data~~
     * ~~non-matching data fails yay~~
-  * ~~Add cols for subcategory and sub-subcategory~~
-  * ~~Add cols for notes label and value 1, 2, 3~~
-  * requirements.txt if helpful
-  * Vale config missing** (`.vale.ini`) - Lint script handles gracefully
-  * Improve terminology linting with Abstract Syntax Tree (AST) string checking
+  * ~~add cols for subcategory and sub-subcategory~~
+  * ~~add cols for notes label and value 1, 2, 3~~
+  * vale config missing** (`.vale.ini`) - Lint script handles gracefully
+  * improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
     * AST-based checking would catch:
       * Single-quoted strings: `'focus on a cell'`
@@ -278,3 +260,21 @@
       * JavaScript: Use `acorn` or `@babel/parser` to check string literals
       * Or use Semgrep for multi-language AST-based pattern matching
     * See LINTING.md and TERMINOLOGY.md for current implementation
+  * tech stack dependency version constraints
+    * Start with latest stable versions
+    * Test compatibility in development environment
+      ```python
+      # Create minimal test notebook
+      import ipyreact
+      import ipydatagrid
+      from ipydatagrid import DataGrid
+      import pandas as pd
+
+      # Try to render something
+      grid = DataGrid(pd.DataFrame({'test': [1,2,3]}))
+      grid  # Does it display?
+      ```
+    * Pin working versions in requirements.txt
+    * Document tested combinations in COMPATIBILITY.md
+    * Review quarterly for security updates
+  * pyproject.toml before distribution
