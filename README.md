@@ -262,7 +262,7 @@
     * ~~it's default now - yay~~
   * ~~make test fail not matching data~~
     * ~~non-matching data fails yay~~
-  * Add cols for subcategory and sub-subcategory
+  * ~~Add cols for subcategory and sub-subcategory~~
   * Add cols for notes label and value 1, 2, 3
   * Vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * requirements.txt if helpful

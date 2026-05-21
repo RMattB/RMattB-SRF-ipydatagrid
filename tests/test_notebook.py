@@ -17,6 +17,8 @@ def test_dataframe_loads(tb):
     columns = tb.value("list(df.columns)")
     expected = [
         "category",
+        "subcategory",
+        "sub-subcategory",
         "item or task",
         "supplier",
         "each",
