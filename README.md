@@ -263,9 +263,9 @@
   * ~~make test fail not matching data~~
     * ~~non-matching data fails yay~~
   * ~~Add cols for subcategory and sub-subcategory~~
-  * Add cols for notes label and value 1, 2, 3
-  * Vale config missing** (`.vale.ini`) - Lint script handles gracefully
+  * ~~Add cols for notes label and value 1, 2, 3~~
   * requirements.txt if helpful
+  * Vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * Improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
     * AST-based checking would catch:
