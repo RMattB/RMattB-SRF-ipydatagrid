@@ -251,6 +251,9 @@
     * ~~non-matching data fails yay~~
   * ~~add cols for subcategory and sub-subcategory~~
   * ~~add cols for notes label and value 1, 2, 3~~
+  * ~~investigate double notebook cell edit~~
+  * clarify def active_cell():
+  * disambiguate "cell"
   * doc local test config with jupyter_lab_config.py
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * improve terminology linting with Abstract Syntax Tree (AST) string checking

@@ -77,7 +77,9 @@ def enter_grid_cell_value(browser, active_cell, value, column):
 
 @then(parsers.parse('I should see a grid cell value of "{value}" for "{column}"'))
 def see_grid_cell_value(browser, active_cell, value, column):
-    """Re-open the cell editor and assert the committed value, then cancel."""
+    """Assert the committed value by re-opening the cell editor."""
+    # Canvas has no readable DOM text - re-open editor to inspect committed value,
+    # then cancel without changing it.
     editor = _open_cell_editor(browser, active_cell["col"], active_cell["row"])
     assert editor.get_attribute("value") == value
     editor.send_keys(Keys.ESCAPE)
