@@ -16,11 +16,33 @@ from tests.conftest import grid_cell_offset
 # Load all scenarios from the feature file
 scenarios("../../features/update_datagrid.feature")
 
+# Column name to 1-based index mapping (matches samples.csv order)
+COLUMN_INDEX = {
+    "category": 1,
+    "subcategory": 2,
+    "sub-subcategory": 3,
+    "item or task": 4,
+    "supplier": 5,
+    "each": 6,
+    "qty": 7,
+    "ext": 8,
+    "shipping": 9,
+    "urgency": 10,
+    "importance": 11,
+    "sop": 12,
+    "notes label 1": 13,
+    "notes value 1": 14,
+    "notes label 2": 15,
+    "notes value 2": 16,
+    "notes label 3": 17,
+    "notes value 3": 18,
+}
+
 
 @pytest.fixture
 def active_grid_cell():
     """Initializes shared state dict to track the currently focused grid cell col/row across steps."""
-    return {}
+    return {"row": None, "col": None, "edits": {}}
 
 
 def _open_grid_cell_editor(browser, col, row, retries=3):
@@ -35,12 +57,12 @@ def _open_grid_cell_editor(browser, col, row, retries=3):
             )
             x, y = grid_cell_offset(canvas, col, row)
             ActionChains(browser).move_to_element_with_offset(canvas, x, y).pause(
-                1
-            ).click().pause(1).perform()
+                0.1
+            ).click().pause(0.1).perform()
             ActionChains(browser).move_to_element_with_offset(canvas, x, y).pause(
-                1
-            ).double_click().pause(1).perform()
-            return WebDriverWait(browser, 10).until(
+                0.1
+            ).double_click().pause(0.1).perform()
+            return WebDriverWait(browser, 0.5).until(
                 EC.presence_of_element_located(
                     (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
                 )
@@ -60,30 +82,53 @@ def focused_on_col_row(active_grid_cell, col, row):
 
 @when(parsers.parse('I enter a grid cell value of "{value}" for "{column}"'))
 def enter_grid_cell_value(browser, active_grid_cell, value, column):
-    """Open the grid cell editor and type the new value atomically, then commit with Enter."""
-    editor = _open_grid_cell_editor(
-        browser, active_grid_cell["col"], active_grid_cell["row"]
-    )
+    """Open the grid cell editor for the named column and type the new value atomically."""
+    col = COLUMN_INDEX[column]
+    active_grid_cell["col"] = col
+    active_grid_cell["edits"][column] = value
+
+    editor = _open_grid_cell_editor(browser, col, active_grid_cell["row"])
     # Select all existing content and overtype - avoids stale element from clear()
     editor.send_keys(Keys.CONTROL + "a")
     editor.send_keys(value)
     editor.send_keys(Keys.RETURN)
 
-    # Wait for the editor to disappear (edit mode exited)
-    WebDriverWait(browser, 10).until(
+    # Wait for the grid cell editor to disappear (edit mode exited)
+    WebDriverWait(browser, 0.5).until(
         EC.invisibility_of_element_located(
             (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
         )
     )
 
 
-@then(parsers.parse('I should see a grid cell value of "{value}" for "{column}"'))
-def see_grid_cell_value(browser, active_grid_cell, value, column):
-    """Assert the committed value by re-opening the grid cell editor."""
-    # Canvas has no readable DOM text - re-open editor to inspect committed value,
-    # then cancel without changing it.
-    editor = _open_grid_cell_editor(
-        browser, active_grid_cell["col"], active_grid_cell["row"]
-    )
-    assert editor.get_attribute("value") == value
-    editor.send_keys(Keys.ESCAPE)
+@when("I save the notebook")
+def save_notebook(browser):
+    """Save the notebook file with Ctrl+S."""
+    browser.find_element(By.TAG_NAME, "body").send_keys(Keys.CONTROL + "s")
+    time.sleep(1)
+
+
+@then("the grid cell values should be saved in the notebook")
+def grid_cell_values_saved(browser, active_grid_cell):
+    """Re-open each edited grid cell editor and assert the committed value.
+
+    Note: window.jupyterapp becomes undefined after cells run and grid is edited,
+    so reading from the kernel via window.jupyterapp.serviceManager is not reliable
+    here. Root cause unknown - needs investigation.
+    Current workaround: re-open the grid cell editor and read editor.get_attribute('value') instead.
+    """
+    row = active_grid_cell["row"]
+    for column, value in active_grid_cell["edits"].items():
+        col = COLUMN_INDEX[column]
+        editor = _open_grid_cell_editor(browser, col, row)
+        assert editor.get_attribute("value") == value, (
+            f"Expected '{value}' in column '{column}', "
+            f"got '{editor.get_attribute('value')}'"
+        )
+        editor.send_keys(Keys.ESCAPE)
+        # Wait for the grid cell editor to close before moving to next grid cell
+        WebDriverWait(browser, 0.5).until(
+            EC.invisibility_of_element_located(
+                (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+            )
+        )

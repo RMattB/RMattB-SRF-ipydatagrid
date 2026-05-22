@@ -1,5 +1,6 @@
 # Augmented Jupyter ipydatagrid with React
-  Rendered: /nice-md-outline-renderer.html
+  * Rendered: /nice-md-outline-renderer.html
+  * **LLM Agent**: Check / read ~/.claude/agents.md at session start. Do not copy its contents here.
 ## Goals
   1. ease the farm data input bottleneck
   1. use familiar spreadsheet ux features to speed data creation
@@ -100,20 +101,21 @@
     * Given I am focused on col 1 in row 3
     * When I enter a grid cell value of "test-edit03" for "category"
     * Then I should see a grid cell value of "test-edit03" for "category"
-    <!--* And I enter a grid cell value of "test3" for "item or task"
-    * And I enter a grid cell value of "test3" for "supplier"
+    * And I enter a grid cell value of "test-edit03" for "subcategory"
+    * And I enter a grid cell value of "test-edit03" for "sub-subcategory"
+    * And I enter a grid cell value of "test-edit03" for "item or task"
+    * And I enter a grid cell value of "test-edit03" for "supplier"
     * And I enter a grid cell value of "3" for "each"
     * And I enter a grid cell value of "3" for "qty"
     * And I enter a grid cell value of "3" for "ext"
-    * And I enter a grid cell value of "test3" for "shipping"
-    * And I enter a grid cell value of "test3" for "notes"
+    * And I enter a grid cell value of "test-edit03" for "shipping"
     * And I enter a grid cell value of "3" for "urgency"
     * And I enter a grid cell value of "3" for "importance"
-    * And I enter a grid cell value of "test3" for "sop"
+    * And I enter a grid cell value of "test-edit03" for "sop"
     * And I save the notebook
-    * Then the grid cell values should be saved in the notebook-->
+    * Then the grid cell values should be saved in the notebook
   * Tasks
-    * change value of row 1 category, save notebook, verify change
+    * ~~change values of row 1, save notebook, verify change~~
 ### Feature: Create
   #### Scenario: As a user, I want to create a new row
     * Given I am viewing the data grid
