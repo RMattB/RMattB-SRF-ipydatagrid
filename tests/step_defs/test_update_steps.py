@@ -19,7 +19,7 @@ scenarios("../../features/update_datagrid.feature")
 
 @pytest.fixture
 def active_cell():
-    """Shared state to track the currently focused col/row across steps."""
+    """Initializes shared state dict to track the currently focused col/row across steps."""
     return {}
 
 
