@@ -9,7 +9,7 @@ from selenium.webdriver.firefox.options import Options
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-JUPYTERLAB_URL = "http://localhost:8888/lab/workspaces/auto-T/tree/notebook.ipynb"
+JUPYTERLAB_URL = "http://localhost:8888/lab/workspaces/auto-t/tree/notebook.ipynb"
 
 # ipydatagrid grid cell dimensions (px)
 CELL_WIDTH = 96  # base_column_size=(6*16)
@@ -78,7 +78,7 @@ def browser():
             'pointer-events: none',
             'z-index: 999999',
             'filter: drop-shadow(0px 0px 1px black)',
-            'transform: translate(-50%, -50%) rotate(-15deg)',
+            'transform: rotate(-22deg)',
             'transition: left 0.05s, top 0.05s'
         ].join(';');
         document.body.appendChild(dot);
@@ -99,8 +99,8 @@ def grid_cell_offset(canvas, col, row):
     move_to_element_with_offset measures from the element centre, so we
     subtract half the canvas dimensions to convert from top-left-relative.
     """
-    tl_x = int(CELL_WIDTH * (col - 1) + CELL_WIDTH / 2) + 138
-    tl_y = int(HEADER_HEIGHT + CELL_HEIGHT * (row - 1) + CELL_HEIGHT / 2) - 18
+    tl_x = int(CELL_WIDTH * (col - 1) + CELL_WIDTH / 2) + 160
+    tl_y = int(HEADER_HEIGHT + CELL_HEIGHT * (row - 1) + CELL_HEIGHT / 2) - 15
     cx = tl_x - canvas.size["width"] / 2
     cy = tl_y - canvas.size["height"] / 2
     return cx, cy
