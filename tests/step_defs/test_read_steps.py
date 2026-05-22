@@ -37,6 +37,6 @@ def see_row(row):
 @then(parsers.parse('I should see "{value}" in the "{column}" column'))
 def see_value_in_column(value, column):
     """Verify a specific value appears in a column."""
-    # TODO: Implement cell value assertion
+    # TODO: Implement grid cell value assertion
     # Example assertion: assert grid.get_cell_value(row, column) == value
     pass

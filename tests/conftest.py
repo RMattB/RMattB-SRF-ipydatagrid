@@ -11,7 +11,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 JUPYTERLAB_URL = "http://localhost:8888/lab/workspaces/auto-T/tree/notebook.ipynb"
 
-# ipydatagrid cell dimensions (px)
+# ipydatagrid grid cell dimensions (px)
 CELL_WIDTH = 96  # base_column_size=(6*16)
 CELL_HEIGHT = 20  # lumino default row height
 HEADER_HEIGHT = 20  # lumino default header height
@@ -60,7 +60,7 @@ def browser():
         )
     )
 
-    # Scroll the grid into view and press Escape to exit cell edit mode
+    # Scroll the grid into view and press Escape to exit grid cell edit mode
     driver.execute_script("arguments[0].scrollIntoView(true)", canvas)
     driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
 
