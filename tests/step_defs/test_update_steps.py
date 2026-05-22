@@ -1,0 +1,83 @@
+"""Step definitions for updating data in the grid."""
+
+import time
+
+import pytest
+from pytest_bdd import given, parsers, scenarios, then, when
+from selenium.common.exceptions import StaleElementReferenceException
+from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+
+from tests.conftest import grid_cell_offset
+
+# Load all scenarios from the feature file
+scenarios("../../features/update_datagrid.feature")
+
+
+@pytest.fixture
+def active_cell():
+    """Shared state to track the currently focused col/row across steps."""
+    return {}
+
+
+def _open_cell_editor(browser, col, row, retries=3):
+    """Re-fetch canvas, single-click to focus, double-click to enter edit mode.
+
+    Retries on StaleElementReferenceException in case the canvas re-renders.
+    """
+    for attempt in range(retries):
+        try:
+            canvas = browser.find_element(
+                By.CSS_SELECTOR, ".lm-DataGrid-viewport canvas"
+            )
+            x, y = grid_cell_offset(canvas, col, row)
+            ActionChains(browser).move_to_element_with_offset(canvas, x, y).pause(
+                1
+            ).click().pause(1).perform()
+            ActionChains(browser).move_to_element_with_offset(canvas, x, y).pause(
+                1
+            ).double_click().pause(1).perform()
+            return WebDriverWait(browser, 10).until(
+                EC.presence_of_element_located(
+                    (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+                )
+            )
+        except StaleElementReferenceException:
+            if attempt == retries - 1:
+                raise
+            time.sleep(0.5)
+
+
+@given(parsers.parse("I am focused on col {col:d} in row {row:d}"))
+def focused_on_col_row(active_cell, col, row):
+    """Store col/row for use in When step."""
+    active_cell["col"] = col
+    active_cell["row"] = row
+
+
+@when(parsers.parse('I enter a grid cell value of "{value}" for "{column}"'))
+def enter_grid_cell_value(browser, active_cell, value, column):
+    """Open the cell editor and type the new value atomically, then commit with Enter."""
+    editor = _open_cell_editor(browser, active_cell["col"], active_cell["row"])
+    # Select all existing content and overtype - avoids stale element from clear()
+    editor.send_keys(Keys.CONTROL + "a")
+    editor.send_keys(value)
+    editor.send_keys(Keys.RETURN)
+
+    # Wait for the editor to disappear (edit mode exited)
+    WebDriverWait(browser, 10).until(
+        EC.invisibility_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+
+
+@then(parsers.parse('I should see a grid cell value of "{value}" for "{column}"'))
+def see_grid_cell_value(browser, active_cell, value, column):
+    """Re-open the cell editor and assert the committed value, then cancel."""
+    editor = _open_cell_editor(browser, active_cell["col"], active_cell["row"])
+    assert editor.get_attribute("value") == value
+    editor.send_keys(Keys.ESCAPE)

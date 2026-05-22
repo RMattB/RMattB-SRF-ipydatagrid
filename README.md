@@ -98,8 +98,9 @@
 ### Feature: Update
   #### Scenario: As a user, I want to update grid cell values
     * Given I am focused on col 1 in row 3
-    * When I enter a grid cell value of "test3" for "category"
-    * And I enter a grid cell value of "test3" for "item or task"
+    * When I enter a grid cell value of "test-edit03" for "category"
+    * Then I should see a grid cell value of "test-edit03" for "category"
+    <!--* And I enter a grid cell value of "test3" for "item or task"
     * And I enter a grid cell value of "test3" for "supplier"
     * And I enter a grid cell value of "3" for "each"
     * And I enter a grid cell value of "3" for "qty"
@@ -109,7 +110,10 @@
     * And I enter a grid cell value of "3" for "urgency"
     * And I enter a grid cell value of "3" for "importance"
     * And I enter a grid cell value of "test3" for "sop"
-    * Then the grid cell values should be saved in the notebook
+    * And I save the notebook
+    * Then the grid cell values should be saved in the notebook-->
+  * Tasks
+    * change value of row 1 category, save notebook, verify change
 ### Feature: Create
   #### Scenario: As a user, I want to create a new row
     * Given I am viewing the data grid
@@ -247,6 +251,7 @@
     * ~~non-matching data fails yay~~
   * ~~add cols for subcategory and sub-subcategory~~
   * ~~add cols for notes label and value 1, 2, 3~~
+  * doc local test config with jupyter_lab_config.py
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only

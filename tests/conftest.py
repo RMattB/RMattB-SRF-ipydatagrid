@@ -1,0 +1,106 @@
+"""Shared pytest fixtures for behavioral tests."""
+
+import pytest
+from selenium.webdriver import Firefox
+from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.firefox.options import Options
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.support.ui import WebDriverWait
+
+JUPYTERLAB_URL = "http://localhost:8888/lab/workspaces/auto-T/tree/notebook.ipynb"
+
+# ipydatagrid cell dimensions (px)
+CELL_WIDTH = 96  # base_column_size=(6*16)
+CELL_HEIGHT = 20  # lumino default row height
+HEADER_HEIGHT = 20  # lumino default header height
+
+
+@pytest.fixture(scope="session")
+def browser():
+    """Open Firefox, run all notebook cells via the Run menu, wait for the grid."""
+    options = Options()
+    driver = Firefox(options=options)
+    driver.maximize_window()
+    driver.implicitly_wait(10)
+    driver.get(JUPYTERLAB_URL)
+
+    # Wait for JupyterLab to finish loading
+    WebDriverWait(driver, 30).until(
+        EC.presence_of_element_located((By.CSS_SELECTOR, "#jp-MainMenu"))
+    )
+
+    # Focus the notebook cell via JS (avoids stale element and intercepted click issues)
+    WebDriverWait(driver, 30).until(
+        EC.presence_of_element_located((By.CSS_SELECTOR, ".jp-Cell"))
+    )
+    driver.execute_script("document.querySelector('.jp-Cell').click()")
+
+    # Click the Run menu using ActionChains (lumino requires real mouse events)
+    run_menu = WebDriverWait(driver, 30).until(
+        EC.element_to_be_clickable(
+            (By.XPATH, "//*[@id='jp-MainMenu']//li[.//div[text()='Run']]")
+        )
+    )
+    ActionChains(driver).move_to_element(run_menu).click().perform()
+
+    # Click "Run All Cells" - command is runmenu:run-all in this JupyterLab version
+    run_all_cells = WebDriverWait(driver, 10).until(
+        EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, "#jp-mainmenu-run [data-command='runmenu:run-all']")
+        )
+    )
+    ActionChains(driver).move_to_element(run_all_cells).click().perform()
+
+    # Wait for the grid canvas to be present
+    canvas = WebDriverWait(driver, 60).until(
+        EC.presence_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-viewport canvas")
+        )
+    )
+
+    # Scroll the grid into view and press Escape to exit cell edit mode
+    driver.execute_script("arguments[0].scrollIntoView(true)", canvas)
+    driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
+
+    # Inject a visible triangle that follows mousemove events (debug aid)
+    driver.execute_script("""
+        var dot = document.createElement('div');
+        dot.id = 'selenium-cursor';
+        dot.style.cssText = [
+            'position: fixed',
+            'width: 0',
+            'height: 0',
+            'border-left: 8px solid transparent',
+            'border-right: 8px solid transparent',
+            'border-bottom: 14px solid #555',
+            'pointer-events: none',
+            'z-index: 999999',
+            'filter: drop-shadow(0px 0px 1px black)',
+            'transform: translate(-50%, -50%) rotate(-15deg)',
+            'transition: left 0.05s, top 0.05s'
+        ].join(';');
+        document.body.appendChild(dot);
+        document.addEventListener('mousemove', function(e) {
+            dot.style.left = e.clientX + 'px';
+            dot.style.top = e.clientY + 'px';
+        });
+    """)
+
+    yield driver
+    driver.quit()
+
+
+def grid_cell_offset(canvas, col, row):
+    """Return (x, y) centre-relative offset for move_to_element_with_offset.
+
+    col and row are 1-based.
+    move_to_element_with_offset measures from the element centre, so we
+    subtract half the canvas dimensions to convert from top-left-relative.
+    """
+    tl_x = int(CELL_WIDTH * (col - 1) + CELL_WIDTH / 2) + 138
+    tl_y = int(HEADER_HEIGHT + CELL_HEIGHT * (row - 1) + CELL_HEIGHT / 2) - 18
+    cx = tl_x - canvas.size["width"] / 2
+    cy = tl_y - canvas.size["height"] / 2
+    return cx, cy

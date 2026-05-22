@@ -74,7 +74,7 @@ install:
 notebook:
 	@echo "Creating and opening Jupyter notebook..."
 	@.venv/bin/python scripts/create_notebook.py
-	@.venv/bin/jupyter lab notebook.ipynb || .venv/bin/jupyter notebook notebook.ipynb
+	@.venv/bin/jupyter lab --config=jupyter_lab_config.py notebook.ipynb || .venv/bin/jupyter notebook --config=jupyter_lab_config.py notebook.ipynb
 
 clean:
 	@echo "Cleaning build artifacts..."
