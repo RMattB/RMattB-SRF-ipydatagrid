@@ -13,6 +13,9 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 from tests.conftest import grid_cell_offset
 
+# inaccurate: https://github.com/jupyter-widgets/ipydatagrid/blob/main/examples/CellEditing.ipynb
+# See actual tested keys in @README.md ### Feature: Create
+
 # Load all scenarios from the feature file
 scenarios("../../features/update_datagrid.feature")
 
@@ -46,7 +49,14 @@ def active_grid_cell():
 
 
 def _open_grid_cell_editor(browser, col, row, retries=3):
-    """Re-fetch canvas, single-click to focus, double-click to enter grid cell edit mode.
+    """Single-click to focus the grid cell, then F2 to open the grid cell editor
+    with all existing text pre-selected, ready to overtype.
+
+    Both F2 and Ctrl+A open the editor per ipydatagrid's keydown handler, which
+    starts editing for any key matching /[a-zA-Z0-9-_ ]/. F2 (keyCode 113) maps
+    to 'q' and Ctrl+A (keyCode 65) maps to 'A' via String.fromCharCode - both
+    accidentally match. F2 is used here because Ctrl+A leaks the 'a' character
+    into the editor input when the canvas does not have focus.
 
     Retries on StaleElementReferenceException in case the canvas re-renders.
     """
@@ -57,12 +67,10 @@ def _open_grid_cell_editor(browser, col, row, retries=3):
             )
             x, y = grid_cell_offset(canvas, col, row)
             ActionChains(browser).move_to_element_with_offset(canvas, x, y).pause(
-                0.1
-            ).click().pause(0.1).perform()
-            ActionChains(browser).move_to_element_with_offset(canvas, x, y).pause(
-                0.1
-            ).double_click().pause(0.1).perform()
-            return WebDriverWait(browser, 0.5).until(
+                0.3
+            ).click().pause(0.3).perform()
+            ActionChains(browser).send_keys(Keys.F2).perform()
+            return WebDriverWait(browser, 10).until(
                 EC.presence_of_element_located(
                     (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
                 )
@@ -88,8 +96,8 @@ def enter_grid_cell_value(browser, active_grid_cell, value, column):
     active_grid_cell["edits"][column] = value
 
     editor = _open_grid_cell_editor(browser, col, active_grid_cell["row"])
-    # Select all existing content and overtype - avoids stale element from clear()
-    editor.send_keys(Keys.CONTROL + "a")
+    # F2 pre-selects all existing text - just overtype with new value
+    time.sleep(0.3)
     editor.send_keys(value)
     editor.send_keys(Keys.RETURN)
 

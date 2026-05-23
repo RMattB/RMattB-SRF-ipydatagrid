@@ -51,7 +51,7 @@ def browser():
             (By.CSS_SELECTOR, "#jp-mainmenu-run [data-command='runmenu:run-all']")
         )
     )
-    ActionChains(driver).move_to_element(run_all_cells).click().perform()
+    ActionChains(driver).move_to_element(run_all_cells).pause(0.1).click().perform()
 
     # Wait for the grid canvas to be present
     canvas = WebDriverWait(driver, 60).until(
@@ -64,11 +64,11 @@ def browser():
     driver.execute_script("arguments[0].scrollIntoView(true)", canvas)
     driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
 
-    # Inject a visible triangle that follows mousemove events (debug aid)
+    # Inject a visible dark grey triangle that follows mousemove events (debug aid)
     driver.execute_script("""
-        var dot = document.createElement('div');
-        dot.id = 'selenium-cursor';
-        dot.style.cssText = [
+        var triangle = document.createElement('div');
+        triangle.id = 'selenium-cursor';
+        triangle.style.cssText = [
             'position: fixed',
             'width: 0',
             'height: 0',
@@ -81,10 +81,10 @@ def browser():
             'transform: rotate(-22deg)',
             'transition: left 0.05s, top 0.05s'
         ].join(';');
-        document.body.appendChild(dot);
+        document.body.appendChild(triangle);
         document.addEventListener('mousemove', function(e) {
-            dot.style.left = e.clientX + 'px';
-            dot.style.top = e.clientY + 'px';
+            triangle.style.left = e.clientX + 'px';
+            triangle.style.top = e.clientY + 'px';
         });
     """)
 

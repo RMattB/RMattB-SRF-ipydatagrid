@@ -169,7 +169,7 @@ Long debugging sequence to get cells running and grid clicking working:
 **Grid clicking:**
 * `move_to_element_with_offset` measures from element **centre**, not top-left
 * Must subtract `canvas.size['width']/2` and `canvas.size['height']/2`
-* Dot/triangle cursor injected via JS `mousemove` listener for visual debugging
+* Triangle cursor injected via JS `mousemove` listener for visual debugging
 * Empirical correction: +138px x, -18px y added to offset calculation
 * Single click before double click needed to focus grid before entering edit mode
 
@@ -211,6 +211,380 @@ tests/test_notebook.py::test_row_2_notes_3 PASSED
 
 ### Dobby LLM
 All passing. Kept `pause(1)` and triangle cursor for human observation.
+
+---
+
+### User
+keep the pause and the triangle for the human(!)
+
+### Dobby LLM
+Kept both as-is.
+
+---
+
+### User
+update thread log
+
+### Dobby LLM
+Updated `threads/2026-05-21-context-rebuild.md` with full session to that point.
+
+---
+
+### User
+rotate triangle 15 deg ccw, make grey with black outline
+
+### Dobby LLM
+Updated triangle CSS: `border-bottom: 14px solid grey`, added `filter: drop-shadow(0px 0px 1px black)`, `transform: translate(-50%, -50%) rotate(-15deg)`.
+
+---
+
+### User
+triangle dark grey
+
+### Dobby LLM
+Changed `grey` to `#555`.
+
+---
+
+### User
+why reopen the cell for editing? (Then step)
+
+### Dobby LLM
+Canvas has no DOM text to read after editor closes. Only way to inspect committed
+value is re-open editor and read `editor.get_attribute('value')`.
+Alternative: read from kernel. Offered to switch.
+
+---
+
+### User
+is testbook viable for Then step?
+
+### Dobby LLM
+Testbook re-executes notebook fresh - won't see in-memory edits. Could connect to
+running kernel via connection file but complexity similar to websocket approach.
+Re-open-editor is most reliable and correct for this test.
+
+---
+
+### User
+why active_cell fixture?
+
+### Dobby LLM
+Pytest fixture returning mutable dict shared across all steps in same scenario.
+pytest-bdd injects by name - Given, When, Then all get same dict instance.
+Allows col/row stored in Given to be read in When/Then.
+
+---
+
+### User
+shouldn't the function name include a verb?
+
+### Dobby LLM
+Pytest fixtures conventionally named as nouns. Added verb to docstring:
+`"Initializes shared state dict to track the currently focused col/row across steps."`
+
+---
+
+### User
+would "initializes" be better than "provides"?
+
+### Dobby LLM
+Yes - `initializes` more accurate, describes creating fresh empty dict.
+Updated docstring.
+
+---
+
+### User
+check TERMINOLOGY.md - code files
+
+### Dobby LLM
+Found bare "cell" violations:
+* `test_update_steps.py` - `"cell editor"` → `"grid cell editor"` (×2)
+* `test_read_steps.py` - `"cell value assertion"` → `"grid cell value assertion"`
+* `conftest.py` - `"cell dimensions"` → `"grid cell dimensions"`
+* `conftest.py` - `"cell edit mode"` → `"grid cell edit mode"`
+All fixed.
+
+---
+
+### User
+check function names for TERMINOLOGY.md
+
+### Dobby LLM
+Found `_open_cell_editor` → renamed to `_open_grid_cell_editor`.
+Updated all 3 call sites. 11/11 tests passing.
+
+---
+
+### User
+check TERMINOLOGY.md - active_cell fixture name
+
+### Dobby LLM
+`active_cell` uses bare "cell" - violates rule.
+Renamed to `active_grid_cell` throughout. 11/11 tests passing.
+
+---
+
+### User
+add tests for README.md Feature Update - all columns + save + then
+
+### Dobby LLM
+Expanded `features/update_datagrid.feature` with 12 column edits, save, then.
+Added `COLUMN_INDEX` dict mapping column names to 1-based indices.
+Added `When I save the notebook` step - `Ctrl+S`.
+Added `Then the grid cell values should be saved in the notebook` step - re-opens
+each edited grid cell editor to verify. `active_grid_cell` now tracks `edits` dict.
+11/11 tests passing in ~5 min.
+
+---
+
+### User
+created scripts/check_jupyterapp.py - why?
+
+### Dobby LLM
+Created during debugging of `window.jupyterapp` undefined issue in Then step.
+Should have been deleted like other debug scripts. Deleted.
+
+---
+
+### User
+claude keeps forgetting window.jupyterapp - should there be a memory.md?
+
+### Dobby LLM
+Put facts in test docstring instead:
+`window.jupyterapp` becomes undefined after cells run and grid is edited.
+Root cause unknown. Re-open grid cell editor workaround documented in
+`grid_cell_values_saved` docstring.
+
+---
+
+### User
+claude keeps forgetting ~/.claude/agents.md - prominent note to README.md
+
+### Dobby LLM
+Added to README.md line 3: `* **LLM Agent**: Check / read ~/.claude/agents.md at thread start. Do not copy its contents here.`
+Iterations: tried HTML comment, blockquote, settled on plain bold list item.
+"session" → "thread" for consistency.
+
+---
+
+### User
+perform README.md line 3 (read agents.md)
+
+### Dobby LLM
+Read `~/.claude/agents.md`. Key points: identity Dobby LLM, verbatim thread logs,
+behavioral TDD, Oxford comma, ATX headings, easy on exclamation points.
+
+---
+
+### User
+can pause() have decimal values, is it in seconds?
+
+### Dobby LLM
+Yes and yes - float in seconds. `pause(0.5)` = 500ms.
+
+---
+
+### User
+https://github.com/jupyter-widgets/ipydatagrid/blob/main/examples/CellEditing.ipynb is inaccurate - find actual key bindings
+
+### Dobby LLM
+Researched source. Key findings:
+* `js/keyhandler.ts` (ipydatagrid) - only overrides Escape
+* `basickeyhandler.ts` (lumino) - navigation keys, edit triggered by any `[a-zA-Z0-9-_ ]` char
+* `celleditor.ts` (lumino) - Enter/Tab commit, Escape cancel, blur auto-commit
+* F2 not in source but works in practice (browser native or JupyterLab layer)
+
+---
+
+### User
+F2 does pre-select all text (per README keyboard nav notes)
+
+### Dobby LLM
+Switched `_open_grid_cell_editor` from double-click to click + F2.
+Removed redundant `Ctrl+A` from When step since F2 pre-selects.
+Docstring updated to reflect F2 pre-selects all text.
+11/11 passing in ~5 min.
+
+---
+
+### User
+letter 'a' leaking into editor when using Ctrl+A to open
+
+### Dobby LLM
+Reverted to F2 for opening. Ctrl+A leaks 'a' when canvas not focused.
+Restored separate `Ctrl+A` inside editor after F2 opens it.
+Docstring documents why F2 preferred over Ctrl+A for opening.
+
+---
+
+### User
+F2 pre-selects - remove redundant Ctrl+A in When step
+
+### Dobby LLM
+Removed `Ctrl+A` from When step. Docstring updated to agree.
+11/11 passing in ~5 min.
+
+---
+
+### User
+change triangle cursor variable name from dot to triangle
+
+### Dobby LLM
+Updated JS in conftest.py: `var dot` → `var triangle`, all references updated.
+Comment updated to `"dark grey triangle"`.
+
+---
+
+### User
+summarize uncommitted changes for commit msg
+
+### Dobby LLM
+Suggested: `Add Update BDD tests, expand columns, fix token auth, refine cursor and key bindings`
+
+---
+
+### User
+strikethrough README.md keyboard grid cursor nav task items (127:138)
+
+### Dobby LLM
+Struck through doc keyboard nav task and CellEditing.ipynb sub-items.
+
+---
+
+### User
+update active thread log
+
+### Dobby LLM
+Updated this file with all exchanges since last log update.
+
+---
+
+### User
+how to refer to README sections semantically since line numbers change?
+
+### Dobby LLM
+"The keyboard grid cursor nav task under Feature: Create" - stable and unambiguous.
+
+---
+
+### User
+check TERMINOLOGY.md on test cursor references (dot vs triangle)
+
+### Dobby LLM
+Updated `conftest.py`: `var dot` → `var triangle`, all references updated,
+comment updated to "dark grey triangle".
+
+---
+
+### User
+add tests for README.md Feature Update - all columns + save + then
+
+### Dobby LLM
+Expanded `features/update_datagrid.feature` with 12 column edits + save + then.
+Added `COLUMN_INDEX` dict. Added `When I save the notebook` (Ctrl+S).
+Added `Then the grid cell values should be saved in the notebook` - re-opens
+each edited grid cell editor to verify. `active_grid_cell` tracks `edits` dict.
+11/11 tests passing in ~5 min.
+
+---
+
+### User
+attempt to read kernel value via window.jupyterapp.serviceManager in Then step
+
+### Dobby LLM
+`window.jupyterapp` undefined in Then step. Multiple approaches tried:
+* `execute_script` with Promise - undefined
+* `execute_async_script` - undefined
+* Debug showed `typeof window.jupyterapp` = `"undefined"` after edit commits
+Root cause unknown. Reverted to re-open grid cell editor approach.
+Note documented in `grid_cell_values_saved` docstring.
+
+---
+
+### User
+https://github.com/jupyter-widgets/ipydatagrid/blob/main/examples/CellEditing.ipynb is inaccurate - find actual key bindings in source
+
+### Dobby LLM
+Researched lumino + ipydatagrid source. Key findings:
+* `js/keyhandler.ts` (ipydatagrid) - overrides Escape only
+* `basickeyhandler.ts` (lumino) - navigation + editing trigger
+* Edit triggered by `/[a-zA-Z0-9-_ ]/.test(String.fromCharCode(event.keyCode))`
+* F2 not intentionally bound - keyCode 113 = 'q' accidentally matches regex
+* Enter/Tab bound in lumino but intercepted by JupyterLab before reaching grid
+* `celleditor.ts` - Enter/Tab commit, Escape cancel, blur auto-commit
+
+---
+
+### User
+debugging session - tracing F2 keydown through event handler chain
+
+### Dobby LLM
+Full debugger trace of F2 keydown:
+1. `completer-extension/index.js:302` - Tab only handler, passes through
+2. `completer/widget.js:104` - isHidden, passes through
+3. `lumino/datagrid/index.es6.js:7581` - DataGrid handleEvent → `_evtKeyDown`
+4. `lumino/datagrid/index.es6.js:8509` - `_evtKeyDown` → `_keyHandler.onKeyDown`
+5. `lumino/datagrid/index.es6.js:51` - ipydatagrid KeyHandler.onKeyDown
+   * `event.keyCode` = 113, `String.fromCharCode(113)` = `'q'`, matches regex
+   * `grid.editorController.edit(cell)` called
+6. `celleditor.js` - `startEditing()`:
+   * `createWidget()` - creates `<input>`, adds CSS classes, sets type
+   * `input.value = this.deserialize(cellInfo.data)` - populates existing value
+   * `input.focus()`
+   * `input.select()` - pre-selects all text unconditionally
+   * `bindEvents()` - registers keydown, blur, input listeners
+
+Confirmed in console:
+* `event.keyCode` = 113
+* `String.fromCharCode(113)` = `'q'`
+* `/[a-zA-Z0-9-_ ]/.test('q')` = `true`
+
+Key findings:
+* F2 edit mode is accidental - keyCode 113 = 'q' matches regex
+* Pre-selection of all text is intentional - `input.select()` called unconditionally
+* `getKeyboardLayout().keyForKeydownEvent(event)` (correct approach) used for
+  Space special case in same function - irony of bug one function away from fix
+* Ctrl+V outside edit mode works via same accident: keyCode 86 = 'V' matches
+  regex, opens editor, browser immediately pastes into focused all-selected input
+* `Platform.accelKey(event)` used in onKeyC for cross-platform Ctrl/Cmd
+* No paste handler needed: paste target is `<input>` in DOM, copy needs custom
+  handler because source data is on canvas not in DOM
+* F1-F11 all accidentally match (keyCodes 112-122 = p-z), browser intercepts most
+* Space opens editor cleanly - `event.preventDefault()` suppresses character
+* Ctrl+A through Ctrl+Z: any unintercepted ctrl+letter triggers edit via same regex
+* All edit triggers call `input.select()` - pre-selection is universal
+* User-visible distinction: f2/ctrl/space shows selection moment; letter/digit
+  replaces immediately with no visible selection
+* Enter/Tab intercepted by JupyterLab - lumino implementation valid MVP,
+  CellEditing.ipynb docs may be correct for classic Jupyter Notebook
+* UI planning note: avoid unintercepted ctrl+letter/f-key for custom shortcuts,
+  or intercept before lumino, or fix KeyHandler to use event.key
+
+---
+
+### User
+various README.md keyboard nav doc updates
+
+### Dobby LLM
+Extensive README.md updates to Feature: Create keyboard nav task:
+* Restructured under "actual grid cursor nav keys" and "other keys actual behavior"
+* Documented f1-f12, ctrl+letter, space behaviours with confirmed/captured notes
+* Documented copy/paste mechanism differences (canvas vs DOM)
+* Added ui planning note about accidental edit trigger risk
+* Struck through CellEditing.ipynb inaccurate notes
+* Updated basickeyhandler.ts reference to GitHub URL
+* Moved Enter/Tab interception note under struck-through section
+* `carat` → `caret` (pending)
+* Added ui planning note about custom keyboard shortcuts
+
+---
+
+### User
+update active thread log
+
+### Dobby LLM
+Updated this file with all exchanges since last log update.
 
 ---
 
@@ -278,7 +652,7 @@ Never use bare "cell" - always `grid cell` or `Jupyter cell`.
 * 11/11 tests passing (`make test-bdd` + `make test-notebook`)
 * JupyterLab must be running (`make notebook`) before `make test-bdd`
 * Token auth disabled via `jupyter_lab_config.py` (local, gitignored)
-* Red triangle cursor + `pause(1)` kept in step defs for human observation
+* Triangle cursor + `pause(1)` kept in step defs for human observation
 
 ### ipydatagrid DOM Key Facts
 * Canvas-based - no `<tr>`, `<td>`, `<th>` elements
@@ -335,7 +709,8 @@ See `>~/.claude/agents.md` directly. Do not copy into this file.
 * `jupyter_lab_config.py` - created (local, gitignored)
 * `Makefile` - notebook target passes `--config=jupyter_lab_config.py`
 * `.gitignore` - added `jupyter_lab_config.py`
-* `README.md` - multiple to-dos struck through
+* `README.md` - multiple to-dos struck through, agents.md note added, keyboard nav documented
+* `scripts/check_jupyterapp.py` - created then deleted (debug script)
 
 ## Context Stats
-* Estimated session tokens: ~180,000
+* Estimated session tokens: ~340,000
