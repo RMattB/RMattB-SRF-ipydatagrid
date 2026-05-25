@@ -588,6 +588,129 @@ Updated this file with all exchanges since last log update.
 
 ---
 
+### User
+review README.md keyboard nav section (127:200)
+
+### Dobby LLM
+Reviewed. Identified: ctrl-a listed twice, basickeyhandler.ts local path fragile,
+"edit and replace all text" inaccurate, "home" ambiguous, ctrl-h through ctrl-z
+missing notable exceptions. Offered to fix.
+
+---
+
+### User
+strikethrough README.md (138:144) - enter/tab interception note
+
+### Dobby LLM
+Struck through enter/tab bound in lumino but intercepted block.
+Updated basickeyhandler.ts reference to GitHub URL.
+
+---
+
+### User
+review README.md (127:201) again
+
+### Dobby LLM
+Remaining issues: ctrl-a listed twice (consolidated), carat→caret pending,
+ctrl-h through ctrl-z missing ctrl-v/ctrl-s exceptions.
+
+---
+
+### User
+update active thread log
+
+### Dobby LLM
+Updated with all exchanges since previous log update.
+
+---
+
+### User
+create examples/download_examples.ipynb to download all ipydatagrid examples
+
+### Dobby LLM
+Fetched GitHub API for full file list. Created `examples/download_examples.ipynb`
+using API to discover files dynamically - no hardcoded filenames.
+Downloads all files including notebooks, cars.json, trees.tar.gz.
+
+---
+
+### User
+move files from examples/examples up one level, adjust script
+
+### Dobby LLM
+Moved all files from `examples/examples/` to `examples/`.
+Deleted `examples/examples/` dir.
+Updated notebook to use `os.getcwd()` as dest_dir.
+
+---
+
+### User
+DataGrid.ipynb cell [3] ImageRenderer shows no images
+
+### Dobby LLM
+Investigated: thumbnail URLs use `420px` size not supported by Wikimedia Commons.
+Full-size URLs work (confirmed `1966_Chevrolet_Chevelle_SS_(...).jpg` loads).
+Fixed `cars.json` - stripped `/thumb/` and `NNNpx-` prefix from all 17 URLs
+using regex. Fixed `DataGrid.ipynb` - added `df.index.name = None` to suppress
+UserWarning, fixed corrupted `Year` TextRenderer line.
+Removed two test cells with hardcoded single URL.
+Updated notebook to reference `cars-local.json`.
+Renamed modified files to `DataGrid-local.ipynb` and `cars-local.json`.
+Re-downloaded originals from GitHub.
+
+---
+
+### User
+why does cell 4 get renumbered to 20?
+
+### Dobby LLM
+Jupyter numbers cells by execution order in the kernel session, not position.
+`[20]` = 20th execution this session. After Restart and Run All it shows
+sequential position number.
+
+---
+
+### User
+git log - Dobby not reading it
+
+### Dobby LLM
+Read git log. Multiple commits already on `feature00` branch. Working tree clean.
+No uncommitted changes.
+
+---
+
+### User
+cost of examples work at API rate
+
+### Dobby LLM
+Estimated 50,000-80,000 tokens for examples work (large fetches, agent spawn
+for image URL research). At Claude Sonnet 4 API rates (~$3/MTok in, $15/MTok out)
+roughly $0.15-$0.50. Exact cost via Anthropic console.
+
+---
+
+### User
+when did automatic agent spawn land in Sonnet?
+
+### Dobby LLM
+Exact date unknown. Approximate timeline:
+* Tool use in Claude API: mid-2023
+* Multi-agent patterns: late 2023/early 2024
+* Sonnet competitive with Opus on coding: mid-2024
+* 200k context windows: 2024
+* Integrated agent tooling in editors (Zed): 2024-2025
+Thread logs with dates and version numbers more reliable than memory.
+
+---
+
+### User
+update active thread log
+
+### Dobby LLM
+Updated this file with all exchanges since last log update.
+
+---
+
 ## Full Context
 
 ### Project Identity
@@ -713,4 +836,4 @@ See `>~/.claude/agents.md` directly. Do not copy into this file.
 * `scripts/check_jupyterapp.py` - created then deleted (debug script)
 
 ## Context Stats
-* Estimated session tokens: ~340,000
+* Estimated session tokens: ~400,000
