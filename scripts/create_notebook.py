@@ -29,7 +29,7 @@ from ipydatagrid import DataGrid
 import pandas as pd
 
 # Load sample data
-df = pd.read_csv("tests/samples.csv")
+df = pd.read_csv("tests/samples.csv", keep_default_na=False)
 grid = DataGrid(df, base_column_size=(6*16))
 grid"""
 

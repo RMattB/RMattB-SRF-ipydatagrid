@@ -209,29 +209,13 @@
         must either: avoid these keys, intercept them before lumino's keydown
         handler, or override ipydatagrid's KeyHandler to use event.key instead
         of String.fromCharCode(event.keyCode)
-    * what keys add a grid row by default?
-      * none
-      * add empty rows in the very beginning
-      * later, monitor to see if running out of empty rows, and add in batches of 10, due to delay
-    * when data is entered in the last grid row, create another blank row beneath it
-    * when the user presses ???, add a new grid row beneath the current row
-    * canvas testing options 
-      * cell position computation ( _open_grid_cell_editor() )
-      * value testing (ex: grid cell edit & copy)
-      * selenium 4 basic features
-        * elem.save_screenshot(dest_image_file_path)
-        * expect(File.exists?(dest_image_file_path)).to be true
-        * puts FastImage.type(dest_image_file_path) # => "png"
-        * image_dimensions = IO.read(dest_image_file_path)[0x10..0x18].unpack('NN')
-      * screenshot comparison (BackstopJS)
-      * border identification (ex: grid cell, chart, ..)
-      * costly llm image inspection
-      * costly human image inspection
-      * other systems, costly?
-        * https://unogeeks.com/selenium-canvas-testing/
-        * Cypress
-        * Puppeteer
-        * Konva.js
+    * ~~what keys add a grid row by default?~~
+      * ~~none~~
+      * ~~add empty rows in the very beginning~~
+      * ~~later~~
+        * ~~monitor to see if running out of empty rows, and add in batches of 10, due to delay~~
+        * ~~when data is entered in the last grid row, create another blank row beneath it~~
+        * ~~when the user presses ???, add a new grid row beneath the current row~~
   ### Feature: Delete
   #### Scenario: As a user, I want to delete grid cell contents
     * Given I focus on a grid cell
@@ -309,6 +293,23 @@
     * Powerful parametrization with Scenario Outlines
   * from user stories in ## Features > User stories > Tasks heirarchy
   * future: coverage analysis
+  * canvas testing options 
+    * cell position computation ( _open_grid_cell_editor() )
+    * value testing (ex: grid cell edit & copy)
+    * selenium 4 basic features
+      * elem.save_screenshot(dest_image_file_path)
+      * expect(File.exists?(dest_image_file_path)).to be true
+      * puts FastImage.type(dest_image_file_path) # => "png"
+      * image_dimensions = IO.read(dest_image_file_path)[0x10..0x18].unpack('NN')
+    * screenshot comparison (BackstopJS)
+    * border identification (ex: grid cell, chart, ..)
+    * costly llm image inspection
+    * costly human image inspection
+    * other systems, costly?
+      * https://unogeeks.com/selenium-canvas-testing/
+      * Cypress
+      * Puppeteer
+      * Konva.js
 ## Notebook tests
   * https://github.com/nteract/testbook
   * Tests live in `tests/test_notebook.py`, not in notebook metadata
