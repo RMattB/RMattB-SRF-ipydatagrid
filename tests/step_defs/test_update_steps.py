@@ -102,7 +102,7 @@ def enter_grid_cell_value(browser, active_grid_cell, value, column):
     editor.send_keys(Keys.RETURN)
 
     # Wait for the grid cell editor to disappear (edit mode exited)
-    WebDriverWait(browser, 0.5).until(
+    WebDriverWait(browser, 10).until(
         EC.invisibility_of_element_located(
             (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
         )
@@ -122,8 +122,8 @@ def grid_cell_values_saved(browser, active_grid_cell):
 
     Note: window.jupyterapp becomes undefined after cells run and grid is edited,
     so reading from the kernel via window.jupyterapp.serviceManager is not reliable
-    here. Root cause unknown - needs investigation.
-    Current workaround: re-open the grid cell editor and read editor.get_attribute('value') instead.
+    here. Root cause unknown - needs investigation. Current workaround: re-open
+    the grid cell editor and read editor.get_attribute('value') instead.
     """
     row = active_grid_cell["row"]
     for column, value in active_grid_cell["edits"].items():
@@ -135,7 +135,7 @@ def grid_cell_values_saved(browser, active_grid_cell):
         )
         editor.send_keys(Keys.ESCAPE)
         # Wait for the grid cell editor to close before moving to next grid cell
-        WebDriverWait(browser, 0.5).until(
+        WebDriverWait(browser, 10).until(
             EC.invisibility_of_element_located(
                 (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
             )

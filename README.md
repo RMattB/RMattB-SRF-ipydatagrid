@@ -216,15 +216,16 @@
         * ~~monitor to see if running out of empty rows, and add in batches of 10, due to delay~~
         * ~~when data is entered in the last grid row, create another blank row beneath it~~
         * ~~when the user presses ???, add a new grid row beneath the current row~~
-  ### Feature: Delete
+    * ~~test typing in the first blank row~~
+### Feature: Delete
   #### Scenario: As a user, I want to delete grid cell contents
     * Given I focus on a grid cell
     * When I use keyboard to delete contents
     * Then the grid cell should be empty
   #### Scenario: As a user, I want to delete a row
     * Given I select a row
-    * When I use keyboard to delete row
-    * Then the row should be removed
+    * When I use keyboard to delete row grid cell values
+    * Then the row grid cell values should be removed
 ### Feature: Organize
   #### Scenario: As a user, I want to reorder a single row
     * Given I focus on a grid cell in a row
@@ -368,6 +369,7 @@
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * doc stack layers' key capture with a table of layers vs keys
   * monitor to see if running out of empty rows, and add in batches of 10, due to delay
+  * factor out shared bdd test step definitions
   * improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
     * AST-based checking would catch:

@@ -711,6 +711,77 @@ Updated this file with all exchanges since last log update.
 
 ---
 
+### User
+document modifier key platform differences after README.md :178
+
+### Dobby LLM
+Fetched platform.ts locally from `.venv/share/jupyter/lab/staging/node_modules/@lumino/domutils/src/platform.ts`.
+Added modifier key platform differences section:
+* `Platform.accelKey` = Cmd on Mac, Ctrl on Linux/Windows
+* shift same on all platforms
+* documented per-platform key combinations for jump-to-edge, extend-selection, copy, page up/down
+Replaced GitHub URL with local file path. Verified file existence.
+Also updated basickeyhandler.ts reference to local path.
+
+---
+
+### User
+could i have saved tokens by using local copy of basickeyhandler.ts?
+
+### Dobby LLM
+Yes - both files present in `.venv/share/jupyter/lab/staging/node_modules/`.
+GitHub fetch returns ~200KB HTML wrapper around ~19KB file = ~180KB wasted per fetch.
+~100,000 tokens wasted across two fetches = ~$0.30 at API rates.
+Standing note: check `.venv/share/jupyter/lab/staging/node_modules/` before fetching from GitHub.
+
+---
+
+### User
+add 10 empty rows to samples.csv
+
+### Dobby LLM
+Added 10 empty rows. Initially used unquoted empty fields which displayed as NaN
+in ipydatagrid. Fixed by adding `keep_default_na=False` to `pd.read_csv()` in
+`notebook.ipynb` and `scripts/create_notebook.py`. Then dropped double quotes
+from CSV since `keep_default_na=False` reads unquoted empty fields as empty strings.
+12/12 tests passing (testbook tests check `len(df) > 0` and `iloc[0]` - unaffected).
+
+---
+
+### User
+strikethrough README.md keyboard nav task items (212:218)
+
+### Dobby LLM
+Struck through: what keys add a grid row, none, add empty rows in the beginning,
+later/monitor/batch items. Left open: data entry in last row, press ??? to add row.
+
+---
+
+### User
+add populate BDD feature - first blank row, first 5 cols, test-edit04
+
+### Dobby LLM
+Created `features/populate_datagrid.feature` and `tests/step_defs/test_populate_steps.py`.
+Initially tried sharing steps via import - pytest-bdd requires decorators registered
+per test module. Solution: import `COLUMN_INDEX` and `_open_grid_cell_editor`
+(non-decorated) from `test_update_steps.py`, duplicate step decorators in populate module.
+12/12 tests passing.
+
+### Key technical finding
+pytest-bdd step decorators (`@given`, `@when`, `@then`) must be defined in the
+test module or conftest.py - they cannot be shared via import from non-test modules.
+Non-decorated helpers and constants can be safely imported.
+
+---
+
+### User
+update active thread log
+
+### Dobby LLM
+Updated this file with all exchanges since last log update.
+
+---
+
 ## Full Context
 
 ### Project Identity
@@ -836,4 +907,4 @@ See `>~/.claude/agents.md` directly. Do not copy into this file.
 * `scripts/check_jupyterapp.py` - created then deleted (debug script)
 
 ## Context Stats
-* Estimated session tokens: ~400,000
+* Estimated session tokens: ~450,000
