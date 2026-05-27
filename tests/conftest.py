@@ -22,7 +22,7 @@ def browser():
     """Open Firefox, run all notebook cells via the Run menu, wait for the grid."""
     options = Options()
     driver = Firefox(options=options)
-    driver.maximize_window()
+    driver.set_window_size(1920, 1080)
     driver.implicitly_wait(10)
     driver.get(JUPYTERLAB_URL)
 
@@ -51,7 +51,8 @@ def browser():
             (By.CSS_SELECTOR, "#jp-mainmenu-run [data-command='runmenu:run-all']")
         )
     )
-    ActionChains(driver).move_to_element(run_all_cells).pause(0.1).click().perform()
+    ActionChains(driver).move_to_element(run_all_cells).pause(1).click().perform()
+    driver.implicitly_wait(2)
 
     # Wait for the grid canvas to be present
     canvas = WebDriverWait(driver, 60).until(
@@ -98,6 +99,8 @@ def browser():
         ].join(';');
         document.body.appendChild(label);
 
+        var pauseTimer = null;
+
         document.addEventListener('mousemove', function(e) {
             triangle.style.left = e.clientX + 'px';
             triangle.style.top = e.clientY + 'px';
@@ -113,12 +116,31 @@ def browser():
                 var ly = Math.round(e.clientY - r.top);
                 coords = ' lx=' + lx + ' ly=' + ly;
             }
+
             label.textContent = 'x=' + e.clientX + ' y=' + e.clientY + coords;
+
+            // Clear pause indicator and restart pause timer
+            if (pauseTimer) clearTimeout(pauseTimer);
+            pauseTimer = setTimeout(function() {
+                label.textContent += ' [pause]';
+            }, 300);
         });
+
+        document.addEventListener('mousedown', function(e) {
+            label.textContent += ' [click]';
+        }, true);
     """)
 
     yield driver
     driver.quit()
+
+
+# Empirical offsets for grid_cell_offset - measured at 1920x1080 window size.
+# lx of col 1 centre = 108 (measured: row_header + padding + CELL_WIDTH/2)
+# ly of row 1 centre = 36 (measured: HEADER_HEIGHT + CELL_HEIGHT/2 + padding)
+# TODO: measure dynamically from viewport at test start to support any screen size
+GRID_COL1_LX = 108
+GRID_ROW1_LY = 36
 
 
 def grid_cell_offset(canvas, col, row):
@@ -127,9 +149,12 @@ def grid_cell_offset(canvas, col, row):
     col and row are 1-based.
     move_to_element_with_offset measures from the element centre, so we
     subtract half the canvas dimensions to convert from top-left-relative.
+
+    Offsets GRID_COL1_LX and GRID_ROW1_LY are empirically measured at
+    1920x1080 window size. See TODO above.
     """
-    tl_x = int(CELL_WIDTH * (col - 1) + CELL_WIDTH / 2) + 160
-    tl_y = int(HEADER_HEIGHT + CELL_HEIGHT * (row - 1) + CELL_HEIGHT / 2) - 15
+    tl_x = GRID_COL1_LX + CELL_WIDTH * (col - 1)
+    tl_y = GRID_ROW1_LY + CELL_HEIGHT * (row - 1)
     cx = tl_x - canvas.size["width"] / 2
     cy = tl_y - canvas.size["height"] / 2
     return cx, cy
