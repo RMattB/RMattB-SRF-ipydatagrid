@@ -64,7 +64,7 @@ def browser():
     driver.execute_script("arguments[0].scrollIntoView(true)", canvas)
     driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
 
-    # Inject a visible dark grey triangle that follows mousemove events (debug aid)
+    # Inject a visible dark grey triangle + coordinate label that follows mousemove (debug aid)
     driver.execute_script("""
         var triangle = document.createElement('div');
         triangle.id = 'selenium-cursor';
@@ -78,13 +78,42 @@ def browser():
             'pointer-events: none',
             'z-index: 999999',
             'filter: drop-shadow(0px 0px 1px black)',
-            'transform: rotate(-22deg)',
+            'transform: translate(-50%, -50%) rotate(-22deg)',
             'transition: left 0.05s, top 0.05s'
         ].join(';');
         document.body.appendChild(triangle);
+
+        var label = document.createElement('div');
+        label.id = 'selenium-cursor-label';
+        label.style.cssText = [
+            'position: fixed',
+            'pointer-events: none',
+            'z-index: 999999',
+            'font: 10px monospace',
+            'color: black',
+            'background: rgba(255,255,255,0.8)',
+            'padding: 1px 3px',
+            'border-radius: 2px',
+            'white-space: nowrap'
+        ].join(';');
+        document.body.appendChild(label);
+
         document.addEventListener('mousemove', function(e) {
             triangle.style.left = e.clientX + 'px';
             triangle.style.top = e.clientY + 'px';
+            label.style.left = (e.clientX + 12) + 'px';
+            label.style.top = (e.clientY + 12) + 'px';
+
+            // Compute datagrid-local coordinates if cursor is over the viewport
+            var viewport = document.querySelector('.lm-DataGrid-viewport');
+            var coords = '';
+            if (viewport) {
+                var r = viewport.getBoundingClientRect();
+                var lx = Math.round(e.clientX - r.left);
+                var ly = Math.round(e.clientY - r.top);
+                coords = ' lx=' + lx + ' ly=' + ly;
+            }
+            label.textContent = 'x=' + e.clientX + ' y=' + e.clientY + coords;
         });
     """)
 
