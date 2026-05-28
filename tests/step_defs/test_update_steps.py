@@ -30,14 +30,15 @@ def _open_grid_cell_editor(browser, col, row, retries=3):
     """
     for attempt in range(retries):
         try:
-            canvas = browser.find_element(
-                By.CSS_SELECTOR, ".lm-DataGrid-viewport canvas"
-            )
-            x, y = grid_cell_offset(canvas, col, row)
-            ActionChains(browser).move_to_element_with_offset(canvas, x, y).pause(
+            # Use viewport (not canvas) - canvas is wider than visible area so
+            # Marionette clips its centre, giving wrong clientX coordinates.
+            # viewport.width == visible grid width, giving correct centre.
+            viewport = browser.find_element(By.CSS_SELECTOR, ".lm-DataGrid-viewport")
+            x, y = grid_cell_offset(viewport, col, row)
+            ActionChains(browser).move_to_element_with_offset(viewport, x, y).pause(
                 1
             ).click().pause(1).perform()
-            ActionChains(browser).move_to_element_with_offset(canvas, x, y).pause(
+            ActionChains(browser).move_to_element_with_offset(viewport, x, y).pause(
                 1
             ).double_click().pause(1).perform()
             return WebDriverWait(browser, 10).until(

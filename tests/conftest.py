@@ -16,13 +16,19 @@ CELL_WIDTH = 96  # base_column_size=(6*16)
 CELL_HEIGHT = 20  # lumino default row height
 HEADER_HEIGHT = 20  # lumino default header height
 
+# Empirical offsets measured at 1920x1080 window size (set_window_size).
+# lx of col 1 centre = 108, ly of row 1 centre = 36.
+# TODO: measure dynamically at test start to support any screen size.
+GRID_COL1_LX = 108
+GRID_ROW1_LY = 36
+
 
 @pytest.fixture(scope="session")
 def browser():
     """Open Firefox, run all notebook cells via the Run menu, wait for the grid."""
     options = Options()
     driver = Firefox(options=options)
-    driver.maximize_window()
+    driver.set_window_size(1920, 1080)
     driver.implicitly_wait(10)
     driver.get(JUPYTERLAB_URL)
 
@@ -64,11 +70,11 @@ def browser():
     driver.execute_script("arguments[0].scrollIntoView(true)", canvas)
     driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
 
-    # Inject a visible triangle that follows mousemove events (debug aid)
+    # Inject a visible triangle + coordinate label that follows mousemove (debug aid)
     driver.execute_script("""
-        var dot = document.createElement('div');
-        dot.id = 'selenium-cursor';
-        dot.style.cssText = [
+        var triangle = document.createElement('div');
+        triangle.id = 'selenium-cursor';
+        triangle.style.cssText = [
             'position: fixed',
             'width: 0',
             'height: 0',
@@ -78,29 +84,77 @@ def browser():
             'pointer-events: none',
             'z-index: 999999',
             'filter: drop-shadow(0px 0px 1px black)',
-            'transform: rotate(-22deg)',
+            'transform: translate(-50%, -50%) rotate(-22deg)',
             'transition: left 0.05s, top 0.05s'
         ].join(';');
-        document.body.appendChild(dot);
+        document.body.appendChild(triangle);
+
+        var label = document.createElement('div');
+        label.id = 'selenium-cursor-label';
+        label.style.cssText = [
+            'position: fixed',
+            'pointer-events: none',
+            'z-index: 999999',
+            'font: 10px monospace',
+            'color: black',
+            'background: rgba(255,255,255,0.8)',
+            'padding: 1px 3px',
+            'border-radius: 2px',
+            'white-space: nowrap'
+        ].join(';');
+        document.body.appendChild(label);
+
+        var pauseTimer = null;
         document.addEventListener('mousemove', function(e) {
-            dot.style.left = e.clientX + 'px';
-            dot.style.top = e.clientY + 'px';
+            triangle.style.left = e.clientX + 'px';
+            triangle.style.top = e.clientY + 'px';
+            label.style.left = (e.clientX + 12) + 'px';
+            label.style.top = (e.clientY + 12) + 'px';
+            var viewport = document.querySelector('.lm-DataGrid-viewport');
+            var coords = '';
+            if (viewport) {
+                var r = viewport.getBoundingClientRect();
+                var lx = Math.round(e.clientX - r.left);
+                var ly = Math.round(e.clientY - r.top);
+                coords = ' lx=' + lx + ' ly=' + ly;
+            }
+            label.textContent = 'x=' + e.clientX + ' y=' + e.clientY + coords;
+            if (pauseTimer) clearTimeout(pauseTimer);
+            pauseTimer = setTimeout(function() {
+                label.textContent += ' [pause]';
+            }, 300);
         });
+        document.addEventListener('mousedown', function(e) {
+            label.textContent += ' [click]';
+        }, true);
     """)
 
     yield driver
     driver.quit()
 
 
-def grid_cell_offset(canvas, col, row):
+def grid_cell_offset(element, col, row):
     """Return (x, y) centre-relative offset for move_to_element_with_offset.
 
     col and row are 1-based.
     move_to_element_with_offset measures from the element centre, so we
     subtract half the canvas dimensions to convert from top-left-relative.
+
+    NOTE: Selenium uses canvas.location (document coords) + canvas.size/2 for
+    the element centre. When the canvas is wider than its scroll container,
+    Marionette may use the in-view centre instead. We use canvas.location
+    directly to be explicit.
+
+    Offsets GRID_COL1_LX and GRID_ROW1_LY are empirically measured at
+    1920x1080 window size. See TODO above.
     """
-    tl_x = int(CELL_WIDTH * (col - 1) + CELL_WIDTH / 2) + 160
-    tl_y = int(HEADER_HEIGHT + CELL_HEIGHT * (row - 1) + CELL_HEIGHT / 2) - 15
-    cx = tl_x - canvas.size["width"] / 2
-    cy = tl_y - canvas.size["height"] / 2
+    tl_x = GRID_COL1_LX + CELL_WIDTH * (col - 1)
+    tl_y = GRID_ROW1_LY + CELL_HEIGHT * (row - 1)
+    ew = element.size["width"]
+    eh = element.size["height"]
+    cx = tl_x - ew / 2
+    cy = tl_y - eh / 2
+    print(
+        f"grid_cell_offset: col={col} row={row} tl=({tl_x},{tl_y}) element=({ew}x{eh}) offset=({cx:.0f},{cy:.0f})"
+    )
     return cx, cy
