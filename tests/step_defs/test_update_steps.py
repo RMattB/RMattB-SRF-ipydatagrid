@@ -98,6 +98,7 @@ def enter_grid_cell_value(browser, active_grid_cell, value, column):
 
     editor = _open_grid_cell_editor(browser, col, active_grid_cell["row"])
     # F2 pre-selects all existing text - just overtype with new value
+    time.sleep(0.3)
     editor.send_keys(value)
     editor.send_keys(Keys.RETURN)
 

@@ -57,7 +57,7 @@ def browser():
             (By.CSS_SELECTOR, "#jp-mainmenu-run [data-command='runmenu:run-all']")
         )
     )
-    ActionChains(driver).move_to_element(run_all_cells).click().perform()
+    ActionChains(driver).move_to_element(run_all_cells).pause(0.1).click().perform()
 
     # Wait for the grid canvas to be present
     canvas = WebDriverWait(driver, 60).until(

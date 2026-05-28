@@ -1,6 +1,6 @@
 # Augmented Jupyter ipydatagrid with React
   * Rendered: /nice-md-outline-renderer.html
-  * **LLM Agent**: Check / read ~/.claude/agents.md at session start. Do not copy its contents here.
+  * **LLM Agent**: Check / read ~/.claude/agents.md at thread start. Do not copy its contents here.
 ## Goals
   1. ease the farm data input bottleneck
   1. use familiar spreadsheet ux features to speed data creation
@@ -126,8 +126,83 @@
     * Then I should see a new blank row auto created
     * And I should be able to add another row
   * Tasks
-    * when data is entered in the last row, create another blank row beneath it
-    * when the user presses ctrl-shift-+, add a new row beeneath the current row
+    * ~~doc keyboard grid cursor nav~~
+      * ~~https://github.com/jupyter-widgets/ipydatagrid/blob/main/examples/CellEditing.ipynb~~
+        * ~~Down: Enter~~
+          * ~~does nothing in current jupyterlab ipydatagrid~~
+        * ~~Up: Shift + Enter~~
+          * ~~does nothing in currenty jupyterlab ipydatagrid~~
+          * ~~adds a new **notebook** cell (after the ipydatagrid notebook cell)~~
+        * ~~Right: Tab~~
+          * ~~does nothing in currenty jupyterlab ipydatagrid~~
+        * ~~Left: Shift + Tab~~
+          * ~~does nothing in currenty jupyterlab ipydatagrid~~
+        * ~~enter and tab are bound in https://github.com/jupyterlab/lumino/blob/main/packages/datagrid/src/basickeyhandler.ts (move down/right)
+          but intercepted by jupyterlab notebook widget and completer handlers
+          before reaching the grid - so they do nothing for grid cursor nav~~
+          * ~~the lumino implementation is valid MVP; the CellEditing.ipynb docs
+            may be correct for classic jupyter notebook, which has a simpler
+            event handler chain - but are wrong for this jupyterlab context~~
+          * ~~hyphen, underscore~~
+            * ~~does nothing in currenty jupyterlab ipydatagrid~~
+      * actual grid cursor nav keys
+        * move focus left: left arrow
+        * move focus right: right arrow
+        * move focus up: up arrow, page up
+        * move focus down: down arrow, page down
+        * move focus with arrow to edge of grid: ctrl plus arrow
+      * other keys actual behavior
+        * extend grid cell selection: shift + move focus
+        * edit and select all text in grid cell
+          * function keys
+            * accidental feature: f2 keyCode 113 = 'q' via String.fromCharCode, matches /[a-zA-Z0-9-_ ]/ in lumino keydown handler
+            * all f1-f11 keyCodes map to letters matching the regex, but browser intercepts most
+            * f1: captured by firefox (help)
+            * f2: grid cell edit mode (confirmed via debugger)
+            * f3: captured by firefox (find)
+            * f4: grid cell edit mode (confirmed)
+            * f5: captured by firefox (reload)
+            * f6: captured by firefox (address bar focus)
+            * f7: captured by firefox (caret browsing)
+            * f8: grid cell edit mode (confirmed)
+            * f9: grid cell edit mode (confirmed)
+            * f10: captured by firefox (drop down menu)
+            * f11: captured by firefox (fullscreen)
+            * f12: no match (keyCode 123 = '{', fails regex)
+          * ctrl plus non-special letter
+            * accidental feature: ctrl-a keyCode 65 = 'A' via String.fromCharCode, matches /[a-zA-Z0-9-_ ]/
+            * ctrl-b: captured by notebook ui (show/hide file browser sidebar)
+            * ctrl-d: captured by firefox (bookmark)
+            * ctrl-e: grid cell edit mode (confirmed)
+            * ctrl-f: captured by notebook ui (find within notebook cells, not grid cells)
+            * ctrl-g: grid cell edit mode (confirmed)
+            * ctrl-h through ctrl-z: untested - likely mix of browser/notebook/grid captures
+          * space: grid cell edit mode (confirmed)
+        * edit grid cell: any letter or digit
+          * existing text pre-selected via input.select() - typed character immediately replaces it
+          * same accidental feature mechanism as f2 and ctrl plus non-special letter
+        * leave editing of grid cell: esc
+        * unfocus/blur & home grid cursor position: esc
+          * confirmed: after double esc, arrow key navigation originates from first grid cell (top-left)
+        * delete grid cell value: del
+        * copy grid cell value: ctrl-c
+          * custom handler required: data lives on canvas, not in html dom
+          * lumino extracts from DataModel and writes to clipboard
+        * paste grid cell value: ctrl-v
+          * no custom handler needed: pastes natively into the `<input>` editor
+          * works outside edit mode too: ctrl-v keyCode 86 = 'V' accidentally
+            matches /[a-zA-Z0-9-_ ]/, opening the editor via the same regex
+            side effect as f2; browser then immediately pastes into the
+            newly focused, all-selected `<input>`
+      * ui planning note: any unintercepted ctrl+letter or f-key (f1-f11) will
+        accidentally trigger grid cell edit mode via lumino's regex side effect.
+        custom keyboard shortcuts for features (Create, Delete, Organize etc.)
+        must either: avoid these keys, intercept them before lumino's keydown
+        handler, or override ipydatagrid's KeyHandler to use event.key instead
+        of String.fromCharCode(event.keyCode)
+    * what keys add a grid row by default?
+    * when data is entered in the last grid row, create another blank row beneath it
+    * when the user presses ???, add a new grid row beneath the current row
 ### Feature: Delete
   #### Scenario: As a user, I want to delete grid cell contents
     * Given I focus on a grid cell
@@ -144,6 +219,7 @@
     * Then the row should move up one position
     * When I use keyboard to move row down
     * Then the row should move down one position
+    * https://github.com/jupyter-widgets/ipydatagrid/blob/main/examples/CellEditing.ipynb "A cell's value can also be changed programmatically by using the DataGrid methods set_cell_value and set_cell_value_by_index"
   #### Scenario: As a user, I want to categorize items hierarchically
     * Given I am editing a row
     * When I enter a grid cell value for "category"
