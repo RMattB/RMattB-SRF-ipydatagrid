@@ -149,6 +149,61 @@ Appended this exchange. Token count decreased - new conversation context.
 
 ---
 
+### User
+if i update the thread log more often, will i save on api credits?
+
+### Dobby LLM
+No - writing to disk doesn't reduce tokens. Log updates preserve history for next
+session but don't affect current context cost.
+
+---
+
+### User
+if i start new threads more often, will i save?
+
+### Dobby LLM
+Yes - resets context to zero. Current session `b:25.64`. Cost is per-call × full
+context size. Shorter focused conversations + context rebuild (~10k tokens) beats
+one 400k-token debugging session. Good cut point: after "14 passed".
+
+---
+
+### User
+how many tokens is the current thread?
+
+### Dobby LLM
+No direct access to token count. User clarified `b:` is not tokens.
+
+---
+
+### User
+thread log current context stats: 67%, 671K/1M
+
+### Dobby LLM
+Context window is 1M tokens. At 671K (67%) - very large. Starting a new thread
+now would save considerably on per-call costs.
+
+---
+
+### User
+just today's 2 responses cost about $3. thread log that.
+
+### Dobby LLM
+Logged. At ~671K tokens and $3 for 2 responses, each response costs ~$1.50.
+At Claude Sonnet 4 rates that implies significant output tokens too.
+Key takeaway: start new threads after each logical unit of work complete.
+
+---
+
+### User
+this last exchange cost $.41. thread log that.
+
+### Dobby LLM
+Logged. Cost dropped from ~$1.50 to $0.41 - context was smaller for this
+exchange. Confirms cost scales with context size. End thread here.
+
+---
+
 ## Key Technical Findings This Session
 
 ### viewport vs canvas for move_to_element_with_offset
@@ -174,6 +229,6 @@ Appended this exchange. Token count decreased - new conversation context.
 * TODO: measure dynamically at test start
 
 ## Context Stats
-* Estimated session tokens: ~25,640 (b:25.64) - new conversation context
+* Estimated session tokens: 671K/1M (67%) - per user context stats
 * Branch: spike02
 * Tests passing: 14
