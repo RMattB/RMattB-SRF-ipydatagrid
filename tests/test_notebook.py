@@ -28,12 +28,12 @@ def test_dataframe_loads(tb):
         "urgency",
         "importance",
         "sop",
-        "notes label 1",
-        "notes value 1",
-        "notes label 2",
-        "notes value 2",
-        "notes label 3",
-        "notes value 3",
+        "notes 1 label",
+        "notes 1 value",
+        "notes 2 label",
+        "notes 2 value",
+        "notes 3 label",
+        "notes 3 value",
     ]
     assert columns == expected
 
@@ -58,20 +58,20 @@ def test_row_2_item(tb):
 
 @testbook(NOTEBOOK, execute=True)
 def test_row_2_notes_1(tb):
-    """Verify row 2 notes label 1 and value 1."""
-    assert tb.value("df.iloc[0]['notes label 1']") == "sun"
-    assert tb.value("df.iloc[0]['notes value 1']") == "cloudy"
+    """Verify row 2 notes 1 label and value."""
+    assert tb.value("df.iloc[0]['notes 1 label']") == "sun"
+    assert tb.value("df.iloc[0]['notes 1 value']") == "cloudy"
 
 
 @testbook(NOTEBOOK, execute=True)
 def test_row_2_notes_2(tb):
-    """Verify row 2 notes label 2 and value 2."""
-    assert tb.value("df.iloc[0]['notes label 2']") == "temp"
-    assert tb.value("df.iloc[0]['notes value 2']") == "cold"
+    """Verify row 2 notes 2 label and value."""
+    assert tb.value("df.iloc[0]['notes 2 label']") == "temp"
+    assert tb.value("df.iloc[0]['notes 2 value']") == "cold"
 
 
 @testbook(NOTEBOOK, execute=True)
 def test_row_2_notes_3(tb):
-    """Verify row 2 notes label 3 and value 3."""
-    assert tb.value("df.iloc[0]['notes label 3']") == "humidity"
-    assert tb.value("df.iloc[0]['notes value 3']") == "low"
+    """Verify row 2 notes 3 label and value."""
+    assert tb.value("df.iloc[0]['notes 3 label']") == "humidity"
+    assert tb.value("df.iloc[0]['notes 3 value']") == "low"

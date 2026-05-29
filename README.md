@@ -223,11 +223,15 @@
   #### Scenario: As a user, I want to delete grid cell contents
     * Given I focus on a grid cell
     * When I use keyboard to delete contents
-    * Then the grid cell should be empty
-  #### Scenario: As a user, I want to delete a row
+    * Then the grid cell value should be empty
+    * Tasks
+      * ~~test single cell deletion~~
+  #### Scenario: As a user, I want to delete grid cell values of a row
     * Given I select a row
     * When I use keyboard to delete row grid cell values
-    * Then the row grid cell values should be removed
+    * Then the row grid cell values should be empty
+    * Tasks
+      * ~~test row cells deletion~~
 ### Feature: Organize
   #### Scenario: As a user, I want to reorder a single row
     * Given I focus on a grid cell in a row
@@ -254,6 +258,10 @@
     * Then the selected rows should move up together
     * When I use keyboard to move rows down
     * Then the selected rows should move down together
+### Feature: Usability
+  #### Scenario: As a user, I want faster copy & paste
+  #### Scenario: As a user, I want to undo my last changes
+  #### Scenario: As a user, I want enhanced ui for custom notes grid cells
 ### Feature: Work Offline
 ### Feature: Visualize
 ### Feature: Schedule
@@ -298,6 +306,15 @@
   * future: coverage analysis
   * canvas testing options 
     * cell position computation ( _open_grid_cell_editor() )
+    * row header click investigation (select_row() in test_delete_steps.py)
+      * confirmed correct coordinates: lx=29, ly=76 for row 3 header centre
+      * move_to_element_with_offset(viewport, cx, cy) verified to land at lx=29, ly=76
+      * JS mousedown/mouseup/click dispatch also tried at correct clientX/Y
+      * row is NOT selected by any method despite correct coordinates
+      * root cause unknown - selenium click events may not satisfy lumino's
+        mousedown handler requirements for row header selection
+      * workaround: click first data cell in row, then Ctrl+Shift+Right to select full row
+      * when focusing on any cell in a row, the row header changes color.  there is no separate row header indication acknowledging full row selection.
     * value testing (ex: grid cell edit & copy)
     * selenium 4 basic features
       * elem.save_screenshot(dest_image_file_path)

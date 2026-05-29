@@ -57,7 +57,8 @@ def browser():
             (By.CSS_SELECTOR, "#jp-mainmenu-run [data-command='runmenu:run-all']")
         )
     )
-    ActionChains(driver).move_to_element(run_all_cells).pause(0.1).click().perform()
+    ActionChains(driver).move_to_element(run_all_cells).pause(1).click().perform()
+    driver.implicitly_wait(2)
 
     # Wait for the grid canvas to be present
     canvas = WebDriverWait(driver, 60).until(
@@ -105,6 +106,7 @@ def browser():
         document.body.appendChild(label);
 
         var pauseTimer = null;
+
         document.addEventListener('mousemove', function(e) {
             triangle.style.left = e.clientX + 'px';
             triangle.style.top = e.clientY + 'px';
@@ -118,12 +120,16 @@ def browser():
                 var ly = Math.round(e.clientY - r.top);
                 coords = ' lx=' + lx + ' ly=' + ly;
             }
+
             label.textContent = 'x=' + e.clientX + ' y=' + e.clientY + coords;
+
+            // Clear pause indicator and restart pause timer
             if (pauseTimer) clearTimeout(pauseTimer);
             pauseTimer = setTimeout(function() {
                 label.textContent += ' [pause]';
             }, 300);
         });
+
         document.addEventListener('mousedown', function(e) {
             label.textContent += ' [click]';
         }, true);
@@ -133,28 +139,26 @@ def browser():
     driver.quit()
 
 
-def grid_cell_offset(element, col, row):
+# Empirical offsets for grid_cell_offset - measured at 1920x1080 window size.
+# lx of col 1 centre = 108 (measured: row_header + padding + CELL_WIDTH/2)
+# ly of row 1 centre = 36 (measured: HEADER_HEIGHT + CELL_HEIGHT/2 + padding)
+# TODO: measure dynamically from viewport at test start to support any screen size
+GRID_COL1_LX = 108
+GRID_ROW1_LY = 36
+
+
+def grid_cell_offset(canvas, col, row):
     """Return (x, y) centre-relative offset for move_to_element_with_offset.
 
     col and row are 1-based.
     move_to_element_with_offset measures from the element centre, so we
     subtract half the canvas dimensions to convert from top-left-relative.
 
-    NOTE: Selenium uses canvas.location (document coords) + canvas.size/2 for
-    the element centre. When the canvas is wider than its scroll container,
-    Marionette may use the in-view centre instead. We use canvas.location
-    directly to be explicit.
-
     Offsets GRID_COL1_LX and GRID_ROW1_LY are empirically measured at
     1920x1080 window size. See TODO above.
     """
     tl_x = GRID_COL1_LX + CELL_WIDTH * (col - 1)
     tl_y = GRID_ROW1_LY + CELL_HEIGHT * (row - 1)
-    ew = element.size["width"]
-    eh = element.size["height"]
-    cx = tl_x - ew / 2
-    cy = tl_y - eh / 2
-    print(
-        f"grid_cell_offset: col={col} row={row} tl=({tl_x},{tl_y}) element=({ew}x{eh}) offset=({cx:.0f},{cy:.0f})"
-    )
+    cx = tl_x - canvas.size["width"] / 2
+    cy = tl_y - canvas.size["height"] / 2
     return cx, cy

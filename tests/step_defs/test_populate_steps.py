@@ -29,7 +29,7 @@ def active_grid_cell():
 
 
 @given(parsers.parse("I am focused on col {col:d} in row {row:d}"))
-def focused_on_col_row(active_grid_cell, col, row):
+def store_focused_col_row(active_grid_cell, col, row):
     """Store col/row for use in When step."""
     active_grid_cell["col"] = col
     active_grid_cell["row"] = row
@@ -63,7 +63,7 @@ def save_notebook(browser):
 
 
 @then("the grid cell values should be saved in the notebook")
-def grid_cell_values_saved(browser, active_grid_cell):
+def check_grid_cell_values_saved(browser, active_grid_cell):
     """Re-open each edited grid cell editor and assert the committed value."""
     row = active_grid_cell["row"]
     for column, value in active_grid_cell["edits"].items():

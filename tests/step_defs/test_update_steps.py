@@ -33,12 +33,12 @@ COLUMN_INDEX = {
     "urgency": 10,
     "importance": 11,
     "sop": 12,
-    "notes label 1": 13,
-    "notes value 1": 14,
-    "notes label 2": 15,
-    "notes value 2": 16,
-    "notes label 3": 17,
-    "notes value 3": 18,
+    "notes 1 label": 13,
+    "notes 1 value": 14,
+    "notes 2 label": 15,
+    "notes 2 value": 16,
+    "notes 3 label": 17,
+    "notes 3 value": 18,
 }
 
 
