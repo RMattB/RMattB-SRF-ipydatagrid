@@ -1,6 +1,7 @@
 # Augmented Jupyter ipydatagrid with React
   * Rendered: /nice-md-outline-renderer.html
-  * **LLM Agent**: Check / read ~/.claude/agents.md at thread start. Do not copy its contents here.
+## LLM Agent Instructions
+  * Check / read ~/.claude/agents.md at thread start. Do not copy its contents here.
 ## Goals
   1. ease the farm data input bottleneck
   1. use familiar spreadsheet ux features to speed data creation
