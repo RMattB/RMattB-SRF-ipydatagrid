@@ -106,6 +106,7 @@ def browser():
         document.body.appendChild(label);
 
         var pauseTimer = null;
+        var activeModifiers = [];
 
         document.addEventListener('mousemove', function(e) {
             triangle.style.left = e.clientX + 'px';
@@ -121,7 +122,8 @@ def browser():
                 coords = ' lx=' + lx + ' ly=' + ly;
             }
 
-            label.textContent = 'x=' + e.clientX + ' y=' + e.clientY + coords;
+            var mods = activeModifiers.length ? ' [' + activeModifiers.join('+') + ']' : '';
+            label.textContent = 'x=' + e.clientX + ' y=' + e.clientY + coords + mods;
 
             // Clear pause indicator and restart pause timer
             if (pauseTimer) clearTimeout(pauseTimer);
@@ -133,18 +135,41 @@ def browser():
         document.addEventListener('mousedown', function(e) {
             label.textContent += ' [click]';
         }, true);
+
+        var modMap = {'Control':'Ctrl','Shift':'Shift','Alt':'Alt','Meta':'Meta'};
+        var keyMap = {
+            'ArrowLeft':'\u2190','ArrowRight':'\u2192','ArrowUp':'\u2191','ArrowDown':'\u2193',
+            'F2':'F2','Escape':'Esc','Delete':'Del','Enter':'\u21b5','Tab':'Tab'
+        };
+
+        document.addEventListener('keydown', function(e) {
+            if (modMap[e.key]) {
+                if (activeModifiers.indexOf(modMap[e.key]) === -1)
+                    activeModifiers.push(modMap[e.key]);
+            }
+            // Show modifier+key combo in label immediately
+            var keyLabel = keyMap[e.key] || (modMap[e.key] ? '' : e.key);
+            var mods = activeModifiers.join('+');
+            var combo = mods && keyLabel ? mods + '+' + keyLabel :
+                        mods ? mods : keyLabel;
+            if (combo)
+                label.textContent = label.textContent.replace(/ \\[.*?\\]$/, '') + ' [' + combo + ']';
+        }, true);
+        document.addEventListener('keyup', function(e) {
+            if (modMap[e.key]) {
+                activeModifiers = activeModifiers.filter(function(m) { return m !== modMap[e.key]; });
+                label.textContent = label.textContent.replace(/ \\[.*?\\]$/, '');
+            }
+        }, true);
     """)
 
     yield driver
     driver.quit()
 
 
-# Empirical offsets for grid_cell_offset - measured at 1920x800 window size.
+# Note: GRID_COL1_LX and GRID_ROW1_LY are defined at module top.
 # lx of col 1 centre = 108 (measured: row_header + padding + CELL_WIDTH/2)
 # ly of row 1 centre = 36 (measured: HEADER_HEIGHT + CELL_HEIGHT/2 + padding)
-# TODO: measure dynamically from viewport at test start to support any screen size
-GRID_COL1_LX = 108
-GRID_ROW1_LY = 36
 
 
 def grid_cell_offset(canvas, col, row):
