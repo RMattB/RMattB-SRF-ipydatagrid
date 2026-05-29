@@ -387,7 +387,7 @@
   * ~~change column pixel guessing to keyboard nav for much faster testing, and datagrid autoscroll support~~
   * ~~make notebook test window shorter, 800~~
   * ~~show modifier & arrow keys' active keydowns with cursor~~
-  * prefix all threads files with sortable date
+  * ~~ensure that all threads file names are prefixed with sortable date~~
   * doc local test config with jupyter_lab_config.py
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * doc stack layers' key capture with a table of layers vs keys
