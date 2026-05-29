@@ -16,7 +16,7 @@ CELL_WIDTH = 96  # base_column_size=(6*16)
 CELL_HEIGHT = 20  # lumino default row height
 HEADER_HEIGHT = 20  # lumino default header height
 
-# Empirical offsets measured at 1920x1080 window size (set_window_size).
+# Empirical offsets measured at 1920x800 window size (set_window_size).
 # lx of col 1 centre = 108, ly of row 1 centre = 36.
 # TODO: measure dynamically at test start to support any screen size.
 GRID_COL1_LX = 108
@@ -28,7 +28,7 @@ def browser():
     """Open Firefox, run all notebook cells via the Run menu, wait for the grid."""
     options = Options()
     driver = Firefox(options=options)
-    driver.set_window_size(1920, 1080)
+    driver.set_window_size(1920, 800)
     driver.implicitly_wait(10)
     driver.get(JUPYTERLAB_URL)
 
@@ -139,7 +139,7 @@ def browser():
     driver.quit()
 
 
-# Empirical offsets for grid_cell_offset - measured at 1920x1080 window size.
+# Empirical offsets for grid_cell_offset - measured at 1920x800 window size.
 # lx of col 1 centre = 108 (measured: row_header + padding + CELL_WIDTH/2)
 # ly of row 1 centre = 36 (measured: HEADER_HEIGHT + CELL_HEIGHT/2 + padding)
 # TODO: measure dynamically from viewport at test start to support any screen size
@@ -155,7 +155,7 @@ def grid_cell_offset(canvas, col, row):
     subtract half the canvas dimensions to convert from top-left-relative.
 
     Offsets GRID_COL1_LX and GRID_ROW1_LY are empirically measured at
-    1920x1080 window size. See TODO above.
+    1920x800 window size. See TODO above.
     """
     tl_x = GRID_COL1_LX + CELL_WIDTH * (col - 1)
     tl_y = GRID_ROW1_LY + CELL_HEIGHT * (row - 1)

@@ -385,7 +385,7 @@
   * ~~clarify def active_cell():~~
   * ~~disambiguate "cell" in tests~~
   * ~~change column pixel guessing to keyboard nav for much faster testing, and datagrid autoscroll support~~
-  * make notebook test window shorter
+  * ~~make notebook test window shorter, 800~~
   * add active keydowns & keyups to cursor
   * prefix all threads files with sortable date
   * doc local test config with jupyter_lab_config.py
