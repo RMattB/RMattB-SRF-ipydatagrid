@@ -225,15 +225,27 @@
     * Given I focus on a grid cell
     * When I use keyboard to delete contents
     * Then the grid cell value should be empty
-    * Tasks
-      * ~~test single cell deletion~~
+  * Tasks
+    * ~~test single cell deletion~~
   #### Scenario: As a user, I want to delete grid cell values of a row
     * Given I select a row
     * When I use keyboard to delete row grid cell values
     * Then the row grid cell values should be empty
-    * Tasks
-      * ~~test row cells deletion~~
+  * Tasks
+    * ~~test row cells deletion~~
 ### Feature: Organize
+  #### Scenario: As a user, I want to categorize items hierarchically
+    * Given I am focused on col 1 in row 5
+    * When I enter a grid cell value of "test-edit05" for "category"
+    * Then I should see a grid cell value of "test-edit05" for "category"
+    * And I use keyboard to move the value to subcategory
+    * Then I should see a grid cell value of "test-edit05" for "subcategory"
+    * And I use keyboard to move the value to sub-subcategory
+    * Then I should see a grid cell value of "test-edit05" for "sub-subcategory"
+    * And I use keyboard to move the value to subcategory
+    * Then I should see a grid cell value of "test-edit05" for "subcategory"
+    * And I use keyboard to move the value to category
+    * Then I should see a grid cell value of "test-edit05" for "category"
   #### Scenario: As a user, I want to reorder a single row
     * Given I focus on a grid cell in a row
     * When I use keyboard to move row up
@@ -241,16 +253,6 @@
     * When I use keyboard to move row down
     * Then the row should move down one position
     * https://github.com/jupyter-widgets/ipydatagrid/blob/main/examples/CellEditing.ipynb "A cell's value can also be changed programmatically by using the DataGrid methods set_cell_value and set_cell_value_by_index"
-  #### Scenario: As a user, I want to categorize items hierarchically
-    * Given I am editing a row
-    * When I enter a grid cell value for "category"
-    * And I use keyboard to move down to subcategory
-    * And I use keyboard to move down to sub-subcategory
-    * Then the item should be nested under sub-subcategory
-    * When I use keyboard to move up to subcategory
-    * Then the item should be nested under subcategory
-    * When I use keyboard to move up to category
-    * Then the item should be at the category level
   #### Scenario: As a user, I want to reorder multiple rows
     * Given I focus on a grid cell in a row
     * When I shift select a grid cell above or below
