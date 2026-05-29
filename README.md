@@ -236,16 +236,19 @@
 ### Feature: Organize
   #### Scenario: As a user, I want to categorize items hierarchically
     * Given I am focused on col 1 in row 5
-    * When I enter a grid cell value of "test-edit05" for "category"
-    * Then I should see a grid cell value of "test-edit05" for "category"
-    * And I use keyboard to move the value to subcategory
-    * Then I should see a grid cell value of "test-edit05" for "subcategory"
-    * And I use keyboard to move the value to sub-subcategory
-    * Then I should see a grid cell value of "test-edit05" for "sub-subcategory"
-    * And I use keyboard to move the value to subcategory
-    * Then I should see a grid cell value of "test-edit05" for "subcategory"
-    * And I use keyboard to move the value to category
-    * Then I should see a grid cell value of "test-edit05" for "category"
+    * When I enter a grid cell value of "test-cat05" for "category"
+    * Then I should see a grid cell value of "test-cat05" for "category"
+    * When I use keyboard Alt+Shift+Right to move the value right
+    * Then I should see a grid cell value of "test-cat05" for "subcategory"
+    * When I use keyboard Alt+Shift+Right to move the value right
+    * Then I should see a grid cell value of "test-cat05" for "sub-subcategory"
+    * When I use keyboard Alt+Shift+Left to move the value left
+    * Then I should see a grid cell value of "test-cat05" for "subcategory"
+    * When I use keyboard Alt+Shift+Left to move the value left
+    * Then I should see a grid cell value of "test-cat05" for "category"
+  * Tasks
+    * ~~basic keyboard move of grid cell value left and right~~
+    * constrain moves to only category, subcategory, sub-subcategory
   #### Scenario: As a user, I want to reorder a single row
     * Given I focus on a grid cell in a row
     * When I use keyboard to move row up
@@ -395,7 +398,7 @@
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * doc stack layers' key capture with a table of layers vs keys
   * monitor to see if running out of empty rows, and add in batches of 10, due to delay
-  * factor out shared bdd test step definitions
+  * factor out shared bdd test step definitions like store_focused_col_row()
   * improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
     * AST-based checking would catch:
