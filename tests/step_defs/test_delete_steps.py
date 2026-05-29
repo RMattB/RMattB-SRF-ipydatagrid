@@ -156,7 +156,8 @@ def check_all_row_grid_cell_values_are_empty(browser, row):
         ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
         time.sleep(0.1)
 
-    # Scroll grid back to col 1 - Ctrl+Left jumps to col 0 and scrolls there
+    # Escape edit mode then reset grid scroll to col 1
+    ActionChains(browser).send_keys(Keys.ESCAPE).perform()
     (
         ActionChains(browser)
         .key_down(Keys.CONTROL)

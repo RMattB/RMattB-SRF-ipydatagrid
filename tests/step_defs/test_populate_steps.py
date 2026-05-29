@@ -8,15 +8,17 @@ import time
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
-from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-from tests.conftest import grid_cell_offset
-from tests.step_defs.test_update_steps import COLUMN_INDEX, _open_grid_cell_editor
+from tests.step_defs.test_update_steps import (
+    COLUMN_INDEX,
+    _click_grid_cell,
+    _navigate_and_open_editor,
+)
 
 # Load all scenarios from the feature file
 scenarios("../../features/populate_datagrid.feature")
@@ -29,25 +31,33 @@ def active_grid_cell():
 
 
 @given(parsers.parse("I am focused on col {col:d} in row {row:d}"))
-def store_focused_col_row(active_grid_cell, col, row):
-    """Store col/row for use in When step."""
+def store_focused_col_row(browser, active_grid_cell, col, row):
+    """Click the starting grid cell and store col/row for use in When step."""
     active_grid_cell["col"] = col
     active_grid_cell["row"] = row
+    _click_grid_cell(browser, col, row)
 
 
 @when(parsers.parse('I enter a grid cell value of "{value}" for "{column}"'))
 def enter_grid_cell_value(browser, active_grid_cell, value, column):
-    """Open the grid cell editor for the named column and type the new value atomically."""
+    """Navigate to the target column and type the new value."""
     col = COLUMN_INDEX[column]
+    steps_right = col - active_grid_cell["col"]
     active_grid_cell["col"] = col
     active_grid_cell["edits"][column] = value
 
-    editor = _open_grid_cell_editor(browser, col, active_grid_cell["row"])
-    # F2 pre-selects all existing text - just overtype with new value
+    if steps_right == 0:
+        ActionChains(browser).send_keys(Keys.F2).perform()
+        editor = WebDriverWait(browser, 10).until(
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+            )
+        )
+    else:
+        editor = _navigate_and_open_editor(browser, steps_right)
     editor.send_keys(value)
     editor.send_keys(Keys.RETURN)
 
-    # Wait for the grid cell editor to disappear (edit mode exited)
     WebDriverWait(browser, 10).until(
         EC.invisibility_of_element_located(
             (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
@@ -57,18 +67,43 @@ def enter_grid_cell_value(browser, active_grid_cell, value, column):
 
 @when("I save the notebook")
 def save_notebook(browser):
-    """Save the notebook file with Ctrl+S."""
+    """Save the notebook file with Ctrl+S, then reset grid scroll to col 1."""
     browser.find_element(By.TAG_NAME, "body").send_keys(Keys.CONTROL + "s")
     time.sleep(1)
+    # Return cursor to col 1 so Then step navigates from a known position
+    ActionChains(browser).send_keys(Keys.ESCAPE).perform()
+    (
+        ActionChains(browser)
+        .key_down(Keys.CONTROL)
+        .send_keys(Keys.ARROW_LEFT)
+        .key_up(Keys.CONTROL)
+        .perform()
+    )
 
 
 @then("the grid cell values should be saved in the notebook")
 def check_grid_cell_values_saved(browser, active_grid_cell):
-    """Re-open each edited grid cell editor and assert the committed value."""
-    row = active_grid_cell["row"]
+    """Navigate to each edited column and assert the committed value."""
+    # cursor is already at col 1 (save_notebook reset it)
+    # navigate to first edited column
+    first_col = COLUMN_INDEX[next(iter(active_grid_cell["edits"]))]
+    for _ in range(first_col - 1):
+        ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
+        time.sleep(0.1)
+
+    current_col = first_col
     for column, value in active_grid_cell["edits"].items():
         col = COLUMN_INDEX[column]
-        editor = _open_grid_cell_editor(browser, col, row)
+        for _ in range(col - current_col):
+            ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
+            time.sleep(0.1)
+        current_col = col
+        ActionChains(browser).send_keys(Keys.F2).perform()
+        editor = WebDriverWait(browser, 10).until(
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+            )
+        )
         assert editor.get_attribute("value") == value, (
             f"Expected '{value}' in column '{column}', "
             f"got '{editor.get_attribute('value')}'"
@@ -79,3 +114,12 @@ def check_grid_cell_values_saved(browser, active_grid_cell):
                 (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
             )
         )
+    # Escape edit mode then reset grid scroll to col 1 so next test starts from known position
+    ActionChains(browser).send_keys(Keys.ESCAPE).perform()
+    (
+        ActionChains(browser)
+        .key_down(Keys.CONTROL)
+        .send_keys(Keys.ARROW_LEFT)
+        .key_up(Keys.CONTROL)
+        .perform()
+    )

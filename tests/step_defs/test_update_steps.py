@@ -48,8 +48,30 @@ def active_grid_cell():
     return {"row": None, "col": None, "edits": {}}
 
 
+def _click_grid_cell(browser, col, row):
+    """Click a grid cell to focus it using viewport-relative coordinates.
+
+    Uses viewport element (not canvas) - canvas is wider than visible area so
+    Marionette clips its centre, giving wrong clientX coordinates.
+    viewport.width == visible grid width, giving correct centre.
+    """
+    viewport = browser.find_element(By.CSS_SELECTOR, ".lm-DataGrid-viewport")
+    x, y = grid_cell_offset(viewport, col, row)
+    (
+        ActionChains(browser)
+        .move_to_element_with_offset(viewport, x, y)
+        .pause(0.3)
+        .click()
+        .pause(0.3)
+        .perform()
+    )
+
+
 def _open_grid_cell_editor(browser, col, row, retries=3):
-    """Single-click to focus the grid cell, then F2 to open the grid cell editor.
+    """Click a grid cell and open its editor with F2.
+
+    Only used for the initial cell click. Subsequent columns should use
+    arrow key navigation + F2 via _navigate_and_open_editor().
 
     Both F2 and Ctrl+A open the editor per ipydatagrid's keydown handler, which
     starts editing for any key matching /[a-zA-Z0-9-_ ]/. F2 (keyCode 113) maps
@@ -57,19 +79,11 @@ def _open_grid_cell_editor(browser, col, row, retries=3):
     accidentally match. F2 is used here because Ctrl+A leaks the 'a' character
     into the editor input when the canvas does not have focus.
 
-    Uses viewport element (not canvas) - canvas is wider than visible area so
-    Marionette clips its centre, giving wrong clientX coordinates.
-    viewport.width == visible grid width, giving correct centre.
-
     Retries on StaleElementReferenceException in case the canvas re-renders.
     """
     for attempt in range(retries):
         try:
-            viewport = browser.find_element(By.CSS_SELECTOR, ".lm-DataGrid-viewport")
-            x, y = grid_cell_offset(viewport, col, row)
-            ActionChains(browser).move_to_element_with_offset(viewport, x, y).pause(
-                1
-            ).click().pause(1).perform()
+            _click_grid_cell(browser, col, row)
             ActionChains(browser).send_keys(Keys.F2).perform()
             return WebDriverWait(browser, 10).until(
                 EC.presence_of_element_located(
@@ -82,23 +96,54 @@ def _open_grid_cell_editor(browser, col, row, retries=3):
             time.sleep(0.5)
 
 
+def _navigate_and_open_editor(browser, steps_right):
+    """Navigate right by steps_right columns using arrow keys, then open editor with F2.
+
+    Avoids coordinate calculation and MoveTargetOutOfBoundsException for
+    columns beyond the visible viewport width.
+    """
+    for _ in range(steps_right):
+        ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
+        time.sleep(0.1)
+    ActionChains(browser).send_keys(Keys.F2).perform()
+    return WebDriverWait(browser, 10).until(
+        EC.presence_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+
+
 @given(parsers.parse("I am focused on col {col:d} in row {row:d}"))
-def store_focused_col_row(active_grid_cell, col, row):
-    """Store col/row for use in When step."""
+def store_focused_col_row(browser, active_grid_cell, col, row):
+    """Click the starting grid cell and store col/row for use in When step."""
     active_grid_cell["col"] = col
     active_grid_cell["row"] = row
+    _click_grid_cell(browser, col, row)
 
 
 @when(parsers.parse('I enter a grid cell value of "{value}" for "{column}"'))
 def enter_grid_cell_value(browser, active_grid_cell, value, column):
-    """Open the grid cell editor for the named column and type the new value atomically."""
+    """Navigate to the target column and type the new value.
+
+    Uses arrow key navigation from the current column to avoid coordinate
+    calculation and MoveTargetOutOfBoundsException for off-screen columns.
+    """
     col = COLUMN_INDEX[column]
+    steps_right = col - active_grid_cell["col"]
     active_grid_cell["col"] = col
     active_grid_cell["edits"][column] = value
 
-    editor = _open_grid_cell_editor(browser, col, active_grid_cell["row"])
+    if steps_right == 0:
+        # Already on this column - just open editor
+        ActionChains(browser).send_keys(Keys.F2).perform()
+        editor = WebDriverWait(browser, 10).until(
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+            )
+        )
+    else:
+        editor = _navigate_and_open_editor(browser, steps_right)
     # F2 pre-selects all existing text - just overtype with new value
-    time.sleep(0.3)
     editor.send_keys(value)
     editor.send_keys(Keys.RETURN)
 
@@ -112,32 +157,68 @@ def enter_grid_cell_value(browser, active_grid_cell, value, column):
 
 @when("I save the notebook")
 def save_notebook(browser):
-    """Save the notebook file with Ctrl+S."""
+    """Save the notebook file with Ctrl+S, then reset grid scroll to col 1."""
     browser.find_element(By.TAG_NAME, "body").send_keys(Keys.CONTROL + "s")
     time.sleep(1)
+    # Return cursor to col 1 so Then step navigates from a known position
+    ActionChains(browser).send_keys(Keys.ESCAPE).perform()
+    (
+        ActionChains(browser)
+        .key_down(Keys.CONTROL)
+        .send_keys(Keys.ARROW_LEFT)
+        .key_up(Keys.CONTROL)
+        .perform()
+    )
 
 
 @then("the grid cell values should be saved in the notebook")
 def check_grid_cell_values_saved(browser, active_grid_cell):
-    """Re-open each edited grid cell editor and assert the committed value.
+    """Navigate to each edited column and assert the committed value.
 
+    Uses arrow key navigation to avoid coordinate issues for off-screen columns.
     Note: window.jupyterapp becomes undefined after cells run and grid is edited,
-    so reading from the kernel via window.jupyterapp.serviceManager is not reliable
-    here. Root cause unknown - needs investigation. Current workaround: re-open
-    the grid cell editor and read editor.get_attribute('value') instead.
+    so reading from the kernel is not reliable. Workaround: re-open editor and
+    read editor.get_attribute('value') instead.
     """
     row = active_grid_cell["row"]
+    # cursor is already at col 1 (save_notebook reset it)
+    # navigate to first edited column
+    first_col = COLUMN_INDEX[next(iter(active_grid_cell["edits"]))]
+    for _ in range(first_col - 1):
+        ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
+        time.sleep(0.1)
+
+    current_col = first_col
     for column, value in active_grid_cell["edits"].items():
         col = COLUMN_INDEX[column]
-        editor = _open_grid_cell_editor(browser, col, row)
+        # Navigate from current position to target column
+        for _ in range(col - current_col):
+            ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
+            time.sleep(0.1)
+        current_col = col
+        # Open editor with F2
+        ActionChains(browser).send_keys(Keys.F2).perform()
+        editor = WebDriverWait(browser, 10).until(
+            EC.presence_of_element_located(
+                (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+            )
+        )
         assert editor.get_attribute("value") == value, (
             f"Expected '{value}' in column '{column}', "
             f"got '{editor.get_attribute('value')}'"
         )
         editor.send_keys(Keys.ESCAPE)
-        # Wait for the grid cell editor to close before moving to next grid cell
         WebDriverWait(browser, 10).until(
             EC.invisibility_of_element_located(
                 (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
             )
         )
+    # Escape edit mode then reset grid scroll to col 1 so next test starts from known position
+    ActionChains(browser).send_keys(Keys.ESCAPE).perform()
+    (
+        ActionChains(browser)
+        .key_down(Keys.CONTROL)
+        .send_keys(Keys.ARROW_LEFT)
+        .key_up(Keys.CONTROL)
+        .perform()
+    )
