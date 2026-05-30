@@ -309,6 +309,7 @@
                 ~        * Chunk 4.1 - fix resulting ui bugs
           * ~~edits to any col:"item or task" cell are lost~~
           * ~~after editing ordinary cell, focus is lost~~
+          * ~~values entered in cells previously inheriting do not save~~
         * Chunk 4.5 - handle manual category entry after inheritance
         * Chunk 5 — Alt+Shift+Arrow integration
           * Call the handler explicitly from `_on_move` after the swap
