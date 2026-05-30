@@ -30,7 +30,8 @@ dmypy.json
 *.ipynb_checkpoints/
 
 # JupyterLab
-.jupyter/
+# .jupyter/ excluded except for project shortcuts reference file
+.jupyter/lab/
 jupyter_lab_config.py
 
 # Node.js

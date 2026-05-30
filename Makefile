@@ -11,7 +11,8 @@ help:
 	@echo "  make test      - Run tests"
 	@echo "  make install   - Install dependencies"
 	@echo "  make notebook  - Create and open Jupyter notebook"
-	@echo "  make clean     - Clean build artifacts"
+	@echo "  make clean                    - Clean build artifacts"
+	@echo "  make clean-notebook-outputs   - Clear saved outputs from notebook.ipynb (run before committing)"
 	@echo "  make init-bdd  - Initialize pytest-bdd structure"
 	@echo "  make test-bdd  - Run behavioral tests"
 	@echo "  make test-notebook - Run notebook tests (testbook)"
@@ -31,7 +32,7 @@ init-bdd:
 	@echo "  Put step definitions in tests/step_defs/"
 	@echo "  Run tests with: make test-bdd"
 
-test-bdd:
+test-bdd: clean-notebook-outputs
 	@echo "Running behavioral tests..."
 	@.venv/bin/pytest tests/ -v --tb=short
 
@@ -81,3 +82,8 @@ clean:
 	@find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
 	@find . -type f -name "*.pyc" -delete 2>/dev/null || true
 	@rm -rf .pytest_cache .ruff_cache node_modules || true
+
+clean-notebook-outputs:
+	@echo "Clearing saved outputs from notebook.ipynb..."
+	@.venv/bin/jupyter nbconvert --to notebook --ClearOutputPreprocessor.enabled=True --inplace notebook.ipynb
+	@echo "Done. Reload notebook and run all cells for a clean state."

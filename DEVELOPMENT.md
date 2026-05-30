@@ -89,8 +89,12 @@ On Windows:
 
 ### Create and Open Notebook
 ```bash
-make notebook
+make notebook &
 ```
+
+The `&` runs JupyterLab in the background so the terminal remains usable
+for other commands (linting, tests, HTTP server, etc.), and retains the
+full terminal history in the same session.
 
 This will:
 1. Create `notebook.ipynb` with starter code
@@ -119,6 +123,19 @@ grid
 
 ## Development Workflow
 
+### View README as Rendered HTML
+`nice-md-outline-renderer.html` renders `README.md` with a table of contents,
+Mermaid diagrams, and indented headings. It must be served via HTTP.
+
+Start a standalone HTTP server from the project root:
+```bash
+python3 -m http.server 8000 &
+```
+Then open: `http://localhost:8000/nice-md-outline-renderer.html`
+
+Note: the JupyterLab server (`localhost:8888/files/...`) blocks direct file
+access with a 403 Forbidden error.
+
 ### Run Linters
 ```bash
 make lint
@@ -136,6 +153,45 @@ make test-notebook # Run notebook tests (testbook)
 ### Clean Build Artifacts
 ```bash
 make clean
+```
+
+### Clean Notebook State
+Saved cell outputs (kernel state, widget views) can cause stale renders on
+reload. Two options:
+
+#### Daily use — reload from disk, restart kernel, run all cells
+1. `Alt+Q` or `Alt+Shift+Q` to focus the notebook panel
+1. `Alt+R` to reload from disk
+1. `Alt+Q` or `Alt+Shift+Q` to focus the notebook panel
+1. `Alt+Shift+R` to restart kernel and run all cells
+
+`Restart Kernel and Run All Cells` alone does not reload the file from disk —
+it re-executes whatever source is currently loaded in the browser.
+
+Keyboard shortcuts are defined in `.jupyter/shortcuts.jupyterlab-settings`.
+Install them once after cloning:
+```bash
+mkdir -p ~/.jupyter/lab/user-settings/@jupyterlab/shortcuts-extension/
+cp .jupyter/shortcuts.jupyterlab-settings \
+   ~/.jupyter/lab/user-settings/@jupyterlab/shortcuts-extension/shortcuts.jupyterlab-settings
+```
+
+#### Before committing — clear saved outputs
+```bash
+make clean-notebook-outputs
+```
+This is also installed as a git pre-commit hook that runs automatically on
+every `git commit`. The hook is not committed to the repo — set it up manually
+after cloning:
+```bash
+cat > .git/hooks/pre-commit << 'EOF'
+#!/bin/sh
+echo "pre-commit: clearing notebook outputs..."
+.venv/bin/jupyter nbconvert --to notebook --ClearOutputPreprocessor.enabled=True --inplace notebook.ipynb
+git add notebook.ipynb
+echo "pre-commit: notebook outputs cleared and staged."
+EOF
+chmod +x .git/hooks/pre-commit
 ```
 
 ## Troubleshooting

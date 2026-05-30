@@ -1,4 +1,16 @@
 <!doctype html>
+<!--
+  README renderer with table of contents, Mermaid diagrams, and indented headings.
+
+  Usage (must be served via HTTP, not opened as file://):
+    python3 -m http.server 8000 &
+    open http://localhost:8000/nice-md-outline-renderer.html
+
+  Note: the JupyterLab server (localhost:8888/files/...) returns 403 Forbidden.
+
+  To change which markdown file is rendered, edit the MARKDOWN_FILE variable
+  in the <script> section below.
+-->
 <html lang="en">
     <head>
         <meta charset="UTF-8" />

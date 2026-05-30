@@ -1,0 +1,28 @@
+{
+    "shortcuts": [
+        {
+            "command": "docmanager:reload",
+            "keys": ["Alt R"],
+            "selector": ".jp-Notebook",
+            "title": "Reload Notebook from Disk"
+        },
+        {
+            "command": "notebook:restart-run-all",
+            "keys": ["Alt Shift R"],
+            "selector": ".jp-Notebook",
+            "title": "Restart Kernel and Run All Cells"
+        },
+        {
+            "command": "notebook:enter-command-mode",
+            "keys": ["Alt Q"],
+            "selector": "body",
+            "title": "Focus Notebook"
+        },
+        {
+            "command": "notebook:enter-command-mode",
+            "keys": ["Alt Shift Q"],
+            "selector": "body",
+            "title": "Focus Notebook"
+        }
+    ]
+}

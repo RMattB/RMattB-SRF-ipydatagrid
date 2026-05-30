@@ -306,6 +306,9 @@
                 * `grid.data = data` overwrites it on every update, resetting shadow columns
               * `_user_data` holds only explicitly entered values (empty string for inherited rows) and its own shadow columns, maintained independently of `grid.data`. This makes recomputation from scratch reliable on every edit.
               * **`grid.data = data` (full reassignment):** Individual `set_cell_value_by_index` calls send `cell-changed` messages to the front-end but don't refresh `cell.metadata.data` — the full row snapshot that `VegaExpr` reads. Full reassignment forces a complete re-render so the renderer sees updated shadow column values.
+        * Chunk 4.1 - fix resulting ui bugs
+          * ~~edits to any col:"item or task" cell are lost~~
+          * after adding a new test item value (to an empty cell), focus is lost
         * Chunk 4.5 - handle manual category entry after inheritance
         * Chunk 5 — Alt+Shift+Arrow integration
           * Call the handler explicitly from `_on_move` after the swap
