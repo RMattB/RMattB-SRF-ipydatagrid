@@ -248,7 +248,8 @@
     * Then I should see a grid cell value of "test-cat05" for "category"
   * Tasks
     * ~~basic keyboard move of grid cell value left and right~~
-    * constrain moves to only category, subcategory, sub-subcategory
+    * ~~constrain moves among only category, subcategory, sub-subcategory~~
+    * if row has a value for col:item or task, and category, subcategory, or sub-subcategory are empty, then copy the previous row's values, displayed in light text
   #### Scenario: As a user, I want to reorder a single row
     * Given I focus on a grid cell in a row
     * When I use keyboard to move row up

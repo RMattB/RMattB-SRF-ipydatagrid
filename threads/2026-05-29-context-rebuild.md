@@ -1,5 +1,5 @@
 # 2026-05-29 Context Rebuild
-Context: 4%, 38K/1M → 9%, 88K/1M → 14%, 141K/1M
+Context: 4%, 38K/1M → 9%, 88K/1M → 14%, 141K/1M → 16%, 160K/1M
 
 ## Exchange 1
 
