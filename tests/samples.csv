@@ -2,10 +2,10 @@ category,subcategory,sub-subcategory,item or task,supplier,each,qty,ext,shipping
 example,example sub,example sub-sub,cover fence berms with barrier,have,0,1,1,none,4,4,new,sun,cloudy,temp,cold,humidity,low
 test,test,test,test,test,2,2,2,test,2,2,test,-,-,-,-,-,-
 test row key 2,test,test,test,test,2,2,2,test,2,2,test,-,-,-,-,-,-
-,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,
-,,,,,,,,,,,,,,,,,
+,,,test item 4,,,,,,,,,,,,,,
+,,,test item 5,,,,,,,,,,,,,,
+,,,test item 6,,,,,,,,,,,,,,
+,,,test item 7,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,

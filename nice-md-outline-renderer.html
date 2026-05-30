@@ -13,6 +13,7 @@
         <!-- To change which markdown file is loaded, set the MARKDOWN_FILE variable in the script section below -->
         <script src="https://cdn.jsdelivr.net/npm/marked@13.0.3/marked.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/tocbot@4.25.0/dist/tocbot.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
         <link
             rel="stylesheet"
             href="https://cdn.jsdelivr.net/npm/tocbot@4.25.0/dist/tocbot.css"
@@ -46,6 +47,35 @@
                 border-radius: 0.5rem;
                 box-shadow: 0 0.13rem 0.25rem rgba(0, 0, 0, 0.1);
                 flex-shrink: 0;
+                transition:
+                    width 0.2s ease,
+                    padding 0.2s ease;
+            }
+            #toc-container.toc-hidden {
+                width: 0;
+                overflow: hidden;
+                box-shadow: none;
+            }
+            #toc-toggle {
+                position: fixed;
+                top: 1.3rem;
+                left: 1.3rem;
+                z-index: 100;
+                background: hsl(0, 0%, 100%);
+                border: 0.06rem solid hsl(0, 0%, 80%);
+                border-radius: 0.25rem;
+                padding: 0.25rem 0.5rem;
+                cursor: pointer;
+                font-size: 0.95em;
+                color: hsl(0, 0%, 40%);
+                box-shadow: 0 0.06rem 0.19rem rgba(0, 0, 0, 0.1);
+                transition:
+                    color 0.15s ease,
+                    background 0.15s ease;
+            }
+            #toc-toggle:hover {
+                background: hsl(200, 70%, 95%);
+                color: hsl(200, 70%, 40%);
             }
             #toc-container h2 {
                 margin-top: 0;
@@ -202,6 +232,9 @@
         </style>
     </head>
     <body>
+        <button id="toc-toggle" title="Toggle table of contents">
+            &#9776;
+        </button>
         <div class="layout">
             <div id="toc-container">
                 <h2>Table of Contents</h2>
@@ -218,6 +251,20 @@
         <script>
             // Configuration - set the markdown file to load
             const MARKDOWN_FILE = "README.md";
+
+            // Initialize Mermaid with a neutral theme
+            mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+
+            // ToC toggle
+            const tocContainer = document.getElementById("toc-container");
+            const tocToggle = document.getElementById("toc-toggle");
+            tocToggle.addEventListener("click", () => {
+                const hidden = tocContainer.classList.toggle("toc-hidden");
+                tocToggle.innerHTML = hidden ? "&#9776;" : "&#10005;";
+                tocToggle.title = hidden
+                    ? "Show table of contents"
+                    : "Hide table of contents";
+            });
 
             window.addEventListener("DOMContentLoaded", async function () {
                 const contentDiv = document.getElementById("markdown-content");
@@ -291,6 +338,22 @@
 
                     loadingDiv.style.display = "none";
                     contentDiv.classList.add("loaded");
+
+                    // Render Mermaid diagrams: find all <code class="language-mermaid">
+                    // blocks produced by marked, replace with Mermaid SVG.
+                    const mermaidBlocks = contentDiv.querySelectorAll(
+                        "code.language-mermaid",
+                    );
+                    for (const block of mermaidBlocks) {
+                        const pre = block.parentElement;
+                        const graphDef = block.textContent;
+                        const id = `mermaid-${Math.random().toString(36).slice(2)}`;
+                        const { svg } = await mermaid.render(id, graphDef);
+                        const wrapper = document.createElement("div");
+                        wrapper.className = "mermaid";
+                        wrapper.innerHTML = svg;
+                        pre.replaceWith(wrapper);
+                    }
 
                     // Initialize tocbot after content is loaded and IDs are added
                     tocbot.init({

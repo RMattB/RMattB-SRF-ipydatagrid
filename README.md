@@ -246,10 +246,72 @@
     * Then I should see a grid cell value of "test-cat05" for "subcategory"
     * When I use keyboard Alt+Shift+Left to move the value left
     * Then I should see a grid cell value of "test-cat05" for "category"
+    * Given I am focused on col 1 in row 6
+    * Then I should see a grid cell value of "test-cat05" for "category"
   * Tasks
     * ~~basic keyboard move of grid cell value left and right~~
     * ~~constrain moves among only category, subcategory, sub-subcategory~~
-    * if row has a value for col:item or task, and category, subcategory, or sub-subcategory are empty, then copy the previous row's values, displayed in light text
+    * if row has a value for col:[item or task], and col:[category, subcategory, or sub-subcategory] are empty, then copy the previous row's values, displayed in light text
+      * ~~inherit on initial load~~
+      * auto-update inherited values when category or item columns change
+        * Chunk 1 — Reliable trigger
+          * (IPyReact): add a `cell_changed` traitlet to `ShiftCellWidget`; JS listens for the grid cell editor closing and sets it — Python observes it instead of `on_cell_change
+        * Chunk 2 — Lightweight shadow-only update
+          * Instead of re-running `_apply_inherited_values` on the full DataFrame and writing all values back, only update shadow columns for the affected row and rows below it
+          * Avoids the O(n²) `set_cell_value_by_index` storm that likely caused the runaway kernel
+          * Depends on: Chunk 1 confirming the trigger works
+        * Chunk 3 — Re-entrancy guard
+          * Add `_updating_inherited` flag as a module-level bool
+          * Wrap the handler body in `if _updating_inherited: return` / `try/finally`
+          * Small, isolated, testable independently
+          * Depends on: Chunk 2
+        * Chunk 4 — numpy bool cast
+          * Ensure all shadow column writes use `bool(...)` not `numpy.bool_`
+          * Can be applied as a one-liner fix to Chunk 2's write path
+          * Depends on: Chunk 2
+          * inherited rows should update automatically (in most cases):
+            ```mermaid
+            sequenceDiagram
+                participant User
+                participant Canvas as lumino canvas
+                participant DOM as DOM (grid.node)
+                participant ESM as ShiftCellWidget ESM (React)
+                participant Traitlet as cellchanged traitlet
+                participant Python as _on_cell_changed (thread)
+                participant UserData as _user_data (source of truth)
+                participant GridData as grid.data (display model)
+                participant Renderer as VegaExpr renderer
+            
+                User->>Canvas: types value, presses Enter
+                Canvas->>DOM: removes lm-DataGrid-cellEditorOccluder
+                DOM->>ESM: MutationObserver fires
+                ESM->>Traitlet: setCellchanged(timestamp)
+                Traitlet->>Python: observe() fires _on_cell_changed
+                Python->>Python: sleep(0.3s) — wait for ipydatagrid to write grid.data
+                Python->>Traitlet: updating = True — suppress re-entrancy in ESM
+                Python->>UserData: sync explicit rows from grid.data
+                Python->>UserData: recompute inherited values via _apply_inherited_values
+                Python->>GridData: grid.data = data — full reassignment
+                GridData->>Renderer: front-end re-renders all rows
+                Renderer->>Canvas: light text for inherited, dark for explicit
+                Python->>Traitlet: updating = False
+            ```
+            * Why each layer matters
+              * **lumino canvas → DOM:** The grid editor is a real HTML input that lumino attaches and detaches from `grid.node` as a `lm-DataGrid-cellEditorOccluder`. This is the only reliable DOM signal that a user edit committed — `grid.on_cell_change` was unusable because it also fires for programmatic writes.
+              * **DOM → ESM (MutationObserver):** The React widget is already mounted and watching `grid.node`. It catches the occluder removal without any click or console interaction. `updatingRef` (a React ref) lets the closure see the latest `updating` value without re-registering the observer — a plain prop would be stale in the closure.
+              * **ESM → traitlet (setCellchanged):** IPyReact auto-generates `setCellchanged` from the `cellchanged` traitlet. It handles the WebSocket sync to Python — no `model` access needed.
+              * **Traitlet → Python thread:** `observe()` fires synchronously on the kernel thread, but the actual work runs in a background thread with a 0.3s delay. The delay is needed because ipydatagrid updates `grid.data` asynchronously after the WebSocket message arrives — without it, `grid.data` still has the old value.
+              * **`_user_data` (source of truth):** This is the key architectural decision. `grid.data` can't be used as the source of truth because:
+                * It contains inherited values filled in by `_apply_inherited_values` — indistinguishable from explicit values
+                * `grid.data = data` overwrites it on every update, resetting shadow columns
+              * `_user_data` holds only explicitly entered values (empty string for inherited rows) and its own shadow columns, maintained independently of `grid.data`. This makes recomputation from scratch reliable on every edit.
+              * **`grid.data = data` (full reassignment):** Individual `set_cell_value_by_index` calls send `cell-changed` messages to the front-end but don't refresh `cell.metadata.data` — the full row snapshot that `VegaExpr` reads. Full reassignment forces a complete re-render so the renderer sees updated shadow column values.
+        * Chunk 4.5 - handle manual category entry after inheritance
+        * Chunk 5 — Alt+Shift+Arrow integration
+          * Call the handler explicitly from `_on_move` after the swap
+          * Depends on: Chunks 2, 3, 4 all passing
+        * Chunk 6 — Regression test
+          * Add a Gherkin scenario + step def: edit a hierarchy grid cell, verify adjacent rows update their inherited display
   #### Scenario: As a user, I want to reorder a single row
     * Given I focus on a grid cell in a row
     * When I use keyboard to move row up
@@ -362,7 +424,7 @@
   * OWASP
   * ISO 27001
   * supply chain dependencies
-## To do later
+## Non-critical path / non-functional do later
   * ~~before pushing, switch to a feature branch to enable refactoring before main~~
   * ~~IPyReact is React 18 only, are we pinned?  https://github.com/widgetti/ipyreact#which-version-of-react-do-you-use~~
   * ~~compare & contrast storing tests of notebook contents in~~
@@ -395,6 +457,8 @@
   * ~~make notebook test window shorter, 800~~
   * ~~show modifier & arrow keys' active keydowns with cursor~~
   * ~~ensure that all threads file names are prefixed with sortable date~~
+  * rationale col
+  * save to /threads/raw/
   * doc local test config with jupyter_lab_config.py
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * doc stack layers' key capture with a table of layers vs keys
