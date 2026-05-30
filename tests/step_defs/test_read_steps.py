@@ -2,6 +2,8 @@
 
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from tests.conftest import export_grid_state
+
 # Load all scenarios from the feature file
 scenarios("../../features/read_datagrid.feature")
 
@@ -35,8 +37,9 @@ def see_row(row):
 
 
 @then(parsers.parse('I should see "{value}" in the "{column}" column'))
-def see_value_in_column(value, column):
+def see_value_in_column(browser, value, column):
     """Verify a specific value appears in a column."""
     # TODO: Implement grid cell value assertion
     # Example assertion: assert grid.get_cell_value(row, column) == value
+    export_grid_state(browser, "read")
     pass

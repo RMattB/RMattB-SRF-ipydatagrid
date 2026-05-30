@@ -18,6 +18,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
+from tests.conftest import export_grid_state
 from tests.step_defs.test_update_steps import (
     COLUMN_INDEX,
     _click_grid_cell,
@@ -109,6 +110,7 @@ def check_grid_cell_value(browser, active_grid_cell, value, column):
             (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
         )
     )
+    export_grid_state(browser, "organize")
 
 
 @when("I use keyboard Alt+Shift+Right to move the value right")

@@ -10,7 +10,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-from tests.conftest import grid_cell_offset
+from tests.conftest import export_grid_state, grid_cell_offset
 from tests.step_defs.test_update_steps import COLUMN_INDEX, _open_grid_cell_editor
 
 # Load all scenarios from the feature file
@@ -165,3 +165,4 @@ def check_all_row_grid_cell_values_are_empty(browser, row):
         .key_up(Keys.CONTROL)
         .perform()
     )
+    export_grid_state(browser, "delete")

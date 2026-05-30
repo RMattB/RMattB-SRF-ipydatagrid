@@ -1,5 +1,7 @@
 """Shared pytest fixtures for behavioral tests."""
 
+import os
+
 import pytest
 from selenium.webdriver import Firefox
 from selenium.webdriver.common.action_chains import ActionChains
@@ -21,6 +23,42 @@ HEADER_HEIGHT = 20  # lumino default header height
 # TODO: measure dynamically at test start to support any screen size.
 GRID_COL1_LX = 108
 GRID_ROW1_LY = 36
+
+# Directory for grid state snapshots — colocated with step defs for visibility.
+GRID_STATE_DIR = os.path.join(os.path.dirname(__file__), "step_defs")
+
+
+def export_grid_state(browser, test_name):
+    """Export current grid data to a CSV snapshot in tests/step_defs/.
+
+    Executes grid.data.to_csv() in the Jupyter kernel via JS to capture
+    the exact grid state at the end of a test scenario.
+
+    File name: test_{test_name}_grid_state_after.csv
+    Written to: tests/step_defs/ for visibility alongside the test code.
+    """
+    import time
+
+    csv_path = os.path.join(GRID_STATE_DIR, f"test_{test_name}_grid_state_after.csv")
+    script = (
+        """
+        (async () => {
+            const sessions = window.jupyterapp?.serviceManager?.sessions;
+            if (!sessions) return;
+            const running = [...sessions.running()];
+            if (!running.length) return;
+            const kernel = running[0].kernel;
+            if (!kernel) return;
+            kernel.requestExecute({
+                code: `grid.data.to_csv(r'"""
+        + csv_path
+        + """')`
+            });
+        })();
+    """
+    )
+    browser.execute_script(script)
+    time.sleep(0.5)
 
 
 @pytest.fixture(scope="session")

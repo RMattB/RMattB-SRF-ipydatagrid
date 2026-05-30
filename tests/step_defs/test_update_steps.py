@@ -11,7 +11,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-from tests.conftest import grid_cell_offset
+from tests.conftest import export_grid_state, grid_cell_offset
 
 # inaccurate: https://github.com/jupyter-widgets/ipydatagrid/blob/main/examples/CellEditing.ipynb
 # See actual tested keys in README.md ### Feature: Create
@@ -222,3 +222,4 @@ def check_grid_cell_values_saved(browser, active_grid_cell):
         .key_up(Keys.CONTROL)
         .perform()
     )
+    export_grid_state(browser, "update")

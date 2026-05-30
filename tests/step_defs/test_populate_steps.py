@@ -14,6 +14,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
+from tests.conftest import export_grid_state
 from tests.step_defs.test_update_steps import (
     COLUMN_INDEX,
     _click_grid_cell,
@@ -123,3 +124,4 @@ def check_grid_cell_values_saved(browser, active_grid_cell):
         .key_up(Keys.CONTROL)
         .perform()
     )
+    export_grid_state(browser, "populate")
