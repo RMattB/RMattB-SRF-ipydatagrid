@@ -3,7 +3,7 @@
 ## LLM Agent Instructions
   * Check / read ~/.claude/agents.md at thread start. Do not copy its contents here or to this project's /.claude/agents.md .
 ## Goals
-  1. ease the farm data input bottleneck
+  1. ease the farm data input bottleneck for farm business owners
   1. use familiar spreadsheet ux features to speed data creation
   1. augment ux with features from other application paradigms to organize data
       * outliners - nested lists
@@ -23,6 +23,9 @@
         * progress tracking
         * definition of done - verification - validation
         * following up - dependencies - next action - order - sequencing
+## Benefits
+  * documentation & traceability of value added practices, justifying premium pricing
+  * save time which can be invested into health of farm and farmer
 ## Non-functional requirements
   * security
   * privacy
@@ -73,7 +76,7 @@
   * stored in GitLab CI
 ## Features > User stories > Tasks heirarchy
 ### Feature: Read
-  #### Scenario: As a user, I want to start the notebook
+  #### Scenario: As a business owner, I want to start the notebook
     * Given I am on the "root" page
     * When I wait for the "category" grid cell to be visible
     * Then I should see the "item or task" grid cell
@@ -83,7 +86,7 @@
     * ~~create and open a notebook~~
     * ~~populate column headings from: category, item or task, supplier, each, qty, ext, shipping, notes, urgency, importance, sop~~
     * ~~save this as the default notebook ipynb file~~
-  #### Scenario: As a user, I want to read data from a row
+  #### Scenario: As a business owner, I want to read data from a row
     * Given I can see row 2
     * Then I should see "example" in the "category" column
     * And I should see "cover fence berms with barrier" in the "item or task" column
@@ -99,7 +102,7 @@
   * Tasks
     * ~~programatically import sample data from /tests/samples.csv~~
 ### Feature: Update
-  #### Scenario: As a user, I want to update grid cell values
+  #### Scenario: As a business owner, I want to update grid cell values
     * Given I am focused on col 1 in row 3
     * When I enter a grid cell value of "test-edit03" for "category"
     * Then I should see a grid cell value of "test-edit03" for "category"
@@ -121,7 +124,7 @@
   * Tasks
     * ~~change values of row 3, save notebook, verify changes~~
 ### Feature: Create
-  #### Scenario: As a user, I want to create a new row
+  #### Scenario: As a business owner, I want to create a new row
     * Given I am viewing the data grid
     * Then I should see a blank row at end
     * When I enter a grid cell value for "item or task"
@@ -222,20 +225,20 @@
         * ~~when the user presses ??, add a new grid row beneath the current row~~
     * ~~test typing in the first blank row~~
 ### Feature: Delete
-  #### Scenario: As a user, I want to delete grid cell contents
+  #### Scenario: As a business owner, I want to delete grid cell contents
     * Given I focus on a grid cell
     * When I use keyboard to delete contents
     * Then the grid cell value should be empty
   * Tasks
     * ~~test single cell deletion~~
-  #### Scenario: As a user, I want to delete grid cell values of a row
+  #### Scenario: As a business owner, I want to delete grid cell values of a row
     * Given I select a row
     * When I use keyboard to delete row grid cell values
     * Then the row grid cell values should be empty
   * Tasks
     * ~~test row cells deletion~~
 ### Feature: Organize
-  #### Scenario: As a user, I want to categorize items hierarchically
+  #### Scenario: As a business owner, I want to categorize items hierarchically
     * Given I am focused on col 1 in row 5
     * When I enter a grid cell value of "test-cat05" for "category"
     * Then I should see a grid cell value of "test-cat05" for "category"
@@ -320,7 +323,9 @@
           * ~~Depends on: Chunks 2, 3, 4 all passing~~
         * ~~Chunk 6 — Regression test~~
           * ~~Add a Gherkin scenario + step def: edit a hierarchy grid cell, verify adjacent rows update their inherited display~~
-  #### Scenario: As a user, I want to reorder a single row
+        * bug: moving category value loses focus
+        * some shell exceptions
+  #### Scenario: As a business owner, I want to reorder a single row
     * Given I focus on a grid cell in a row
     * When I use keyboard to move row up
     * Then the row should move up one position
@@ -332,7 +337,7 @@
     * handle focus any any col
     * handle reaching top limit
     * handle reaching bottom limit
-  #### Scenario: As a user, I want to reorder multiple rows
+  #### Scenario: As a business owner, I want to reorder multiple rows
     * Given I focus on a grid cell in a row
     * When I shift select a grid cell above or below
     * Then multiple rows should be selected
@@ -346,10 +351,10 @@
     * handle reaching top limit
     * handle reaching bottom limit
 ### Feature: Usability
-  #### Scenario: As a user, I want faster copy & paste
-  #### Scenario: As a user, I want to undo my last changes
-  #### Scenario: As a user, I want to move categories from any cell in the row
-  #### Scenario: As a user, I want enhanced ui for custom notes grid cells
+  #### Scenario: As a business owner, I want faster copy & paste
+  #### Scenario: As a business owner, I want to undo my last changes
+  #### Scenario: As a business owner, I want to move explicit category from any cell in the row
+  #### Scenario: As a business owner, I want enhanced ui for custom notes grid cells
 ### Feature: Visualize
 ### Feature: Schedule
 ### Feature: Work Offline
@@ -476,7 +481,8 @@
   * ~~make notebook test window shorter, 800~~
   * ~~show modifier & arrow keys' active keydowns with cursor~~
   * ~~ensure that all threads file names are prefixed with sortable date~~
-  * rationale col
+  * why / rationale col
+  * other cols use w words?
   * save to /threads/raw/
   * doc local test config with jupyter_lab_config.py
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully
