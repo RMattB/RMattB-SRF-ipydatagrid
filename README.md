@@ -1,12 +1,13 @@
 # Augmented Jupyter ipydatagrid with React
   * Rendered: /nice-md-outline-renderer.html
 ## LLM Agent Instructions
-  * Check / read ~/.claude/agents.md at thread start. Do not copy its contents here.
+  * Check / read ~/.claude/agents.md at thread start. Do not copy its contents here or to this project's /.claude/agents.md .
 ## Goals
   1. ease the farm data input bottleneck
   1. use familiar spreadsheet ux features to speed data creation
   1. augment ux with features from other application paradigms to organize data
       * outliners - nested lists
+        * auto-fill grouping, avoiding repetition
       * version control - revision history - auditing
       * task management
         * rationale - market, client need, enterprise
@@ -251,24 +252,26 @@
   * Tasks
     * ~~basic keyboard move of grid cell value left and right~~
     * ~~constrain moves among only category, subcategory, sub-subcategory~~
-    * if row has a value for col:[item or task], and col:[category, subcategory, or sub-subcategory] are empty, then copy the previous row's values, displayed in light text
+    * ~~if row has a value for col:[item or task], and col:[category, subcategory, or sub-subcategory] are empty, then copy the previous row's values, displayed in light text~~
+      * ~~aka: row header category heirarchy which shadow-inherits & fills-down~~
+      * ~~aka: hierarchical row headers with shadow fill-down~~
       * ~~inherit on initial load~~
-      * auto-update inherited values when category or item columns change
-        * Chunk 1 — Reliable trigger
-          * (IPyReact): add a `cell_changed` traitlet to `ShiftCellWidget`; JS listens for the grid cell editor closing and sets it — Python observes it instead of `on_cell_change
-        * Chunk 2 — Lightweight shadow-only update
-          * Instead of re-running `_apply_inherited_values` on the full DataFrame and writing all values back, only update shadow columns for the affected row and rows below it
-          * Avoids the O(n²) `set_cell_value_by_index` storm that likely caused the runaway kernel
-          * Depends on: Chunk 1 confirming the trigger works
-        * Chunk 3 — Re-entrancy guard
-          * Add `_updating_inherited` flag as a module-level bool
-          * Wrap the handler body in `if _updating_inherited: return` / `try/finally`
-          * Small, isolated, testable independently
-          * Depends on: Chunk 2
-        * Chunk 4 — numpy bool cast
-          * Ensure all shadow column writes use `bool(...)` not `numpy.bool_`
-          * Can be applied as a one-liner fix to Chunk 2's write path
-          * Depends on: Chunk 2
+      * ~~auto-update inherited values when category or item columns change~~
+        * ~~Chunk 1 — Reliable trigger~~
+          * ~~(IPyReact): add a `cell_changed` traitlet to `ShiftCellWidget`; JS listens for the grid cell editor closing and sets it — Python observes it instead of `on_cell_change~~
+        * ~~Chunk 2 — Lightweight shadow-only update~~
+          * ~~Instead of re-running `_apply_inherited_values` on the full DataFrame and writing all values back, only update shadow columns for the affected row and rows below it~~
+          * ~~Avoids the O(n²) `set_cell_value_by_index` storm that likely caused the runaway kernel~~
+          * ~~Depends on: Chunk 1 confirming the trigger works~~
+        * ~~Chunk 3 — Re-entrancy guard~~
+          * ~~Add `_updating_inherited` flag as a module-level bool~~
+          * ~~Wrap the handler body in `if _updating_inherited: return` / `try/finally`~~
+          * ~~Small, isolated, testable independently~~
+          * ~~Depends on: Chunk 2~~
+        * ~~Chunk 4 — numpy bool cast~~
+          * ~~Ensure all shadow column writes use `bool(...)` not `numpy.bool_`~~
+          * ~~Can be applied as a one-liner fix to Chunk 2's write path~~
+          * ~~Depends on: Chunk 2~~
           * inherited rows should update automatically (in most cases):
             ```mermaid
             sequenceDiagram
@@ -306,16 +309,17 @@
                 * `grid.data = data` overwrites it on every update, resetting shadow columns
               * `_user_data` holds only explicitly entered values (empty string for inherited rows) and its own shadow columns, maintained independently of `grid.data`. This makes recomputation from scratch reliable on every edit.
               * **`grid.data = data` (full reassignment):** Individual `set_cell_value_by_index` calls send `cell-changed` messages to the front-end but don't refresh `cell.metadata.data` — the full row snapshot that `VegaExpr` reads. Full reassignment forces a complete re-render so the renderer sees updated shadow column values.
-                ~        * Chunk 4.1 - fix resulting ui bugs
+        * ~~Chunk 4.1 - fix resulting ui bugs~~
           * ~~edits to any col:"item or task" cell are lost~~
           * ~~after editing ordinary cell, focus is lost~~
-          * ~~values entered in cells previously inheriting do not save~~
-        * Chunk 4.5 - handle manual category entry after inheritance
-        * Chunk 5 — Alt+Shift+Arrow integration
-          * Call the handler explicitly from `_on_move` after the swap
-          * Depends on: Chunks 2, 3, 4 all passing
-        * Chunk 6 — Regression test
-          * Add a Gherkin scenario + step def: edit a hierarchy grid cell, verify adjacent rows update their inherited display
+          * ~~values entered in cells which were previously inheriting do not save~~
+          * ~~moved category values not marked explicit (black, rather than inherited, grey)~~
+        * ~~Chunk 4.5 - handle manual category entry after inheritance~~
+        * ~~Chunk 5 — Alt+Shift+Arrow integration~~
+          * ~~Call the handler explicitly from `_on_move` after the swap~~
+          * ~~Depends on: Chunks 2, 3, 4 all passing~~
+        * ~~Chunk 6 — Regression test~~
+          * ~~Add a Gherkin scenario + step def: edit a hierarchy grid cell, verify adjacent rows update their inherited display~~
   #### Scenario: As a user, I want to reorder a single row
     * Given I focus on a grid cell in a row
     * When I use keyboard to move row up
@@ -323,6 +327,11 @@
     * When I use keyboard to move row down
     * Then the row should move down one position
     * https://github.com/jupyter-widgets/ipydatagrid/blob/main/examples/CellEditing.ipynb "A cell's value can also be changed programmatically by using the DataGrid methods set_cell_value and set_cell_value_by_index"
+  * Tasks
+    * handle focus in first col
+    * handle focus any any col
+    * handle reaching top limit
+    * handle reaching bottom limit
   #### Scenario: As a user, I want to reorder multiple rows
     * Given I focus on a grid cell in a row
     * When I shift select a grid cell above or below
@@ -331,13 +340,19 @@
     * Then the selected rows should move up together
     * When I use keyboard to move rows down
     * Then the selected rows should move down together
+  * Tasks
+    * handle focus in first col
+    * handle focus any any col
+    * handle reaching top limit
+    * handle reaching bottom limit
 ### Feature: Usability
   #### Scenario: As a user, I want faster copy & paste
   #### Scenario: As a user, I want to undo my last changes
+  #### Scenario: As a user, I want to move categories from any cell in the row
   #### Scenario: As a user, I want enhanced ui for custom notes grid cells
-### Feature: Work Offline
 ### Feature: Visualize
 ### Feature: Schedule
+### Feature: Work Offline
 ## Lint tests
   See LINTING.md and ./scripts/lint.sh
   * vale prose linter
@@ -467,6 +482,7 @@
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * doc stack layers' key capture with a table of layers vs keys
   * monitor to see if running out of empty rows, and add in batches of 10, due to delay
+  * check for / use more built-in or library step definitions
   * factor out shared bdd test step definitions like store_focused_col_row()
   * improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only

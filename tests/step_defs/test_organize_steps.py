@@ -18,7 +18,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-from tests.conftest import export_grid_state
+from tests.conftest import export_grid_state, get_shadow_json
 from tests.step_defs.test_update_steps import (
     COLUMN_INDEX,
     _click_grid_cell,
@@ -111,6 +111,134 @@ def check_grid_cell_value(browser, active_grid_cell, value, column):
         )
     )
     export_grid_state(browser, "organize")
+
+
+# Shadow column name map — mirrors SHADOW_COLS in notebook.ipynb
+_SHADOW_COLS = {
+    "category": "_category_inherited",
+    "subcategory": "_subcategory_inherited",
+    "sub-subcategory": "_sub-subcategory_inherited",
+}
+
+# Column index to name map (inverse of COLUMN_INDEX, for hierarchy cols only)
+_COL_INDEX_TO_NAME = {v: k for k, v in COLUMN_INDEX.items()}
+
+
+@then("I should see the grid cell value is explicit")
+def check_grid_cell_is_explicit(browser, active_grid_cell):
+    """Assert the shadow (inherited) flag is False for the current grid cell.
+
+    Reads shadow state from the #shift-cell-widget DOM element, which
+    ShiftCellWidget keeps up to date via _write_shadow_json() after every
+    _on_move and _on_cell_changed call.
+    """
+    col_name = _COL_INDEX_TO_NAME.get(active_grid_cell["col"])
+    if col_name not in _SHADOW_COLS:
+        return  # non-hierarchy col is always explicit
+    row = active_grid_cell["row"] - 1  # convert 1-based to 0-based
+    shadow = get_shadow_json(browser)
+    is_inherited = shadow[col_name][row]
+    assert is_inherited is False, (
+        f"Expected grid cell ({col_name}, row {row}) to be explicit "
+        f"(shadow=False), but shadow=True (still inherited)"
+    )
+
+
+@then(parsers.parse('I should see row {row:d} inherits "{value}" for "{column}"'))
+def check_row_inherits_value(browser, active_grid_cell, row, value, column):
+    """Assert a row displays an inherited (shadow) value for the named column.
+
+    Checks both that the displayed value matches and that the shadow flag is
+    True — confirming the value is inherited from above, not explicitly entered.
+    Uses get_shadow_json for the shadow flag and navigates to the row/column
+    to read the editor value.
+    """
+    if column not in _SHADOW_COLS:
+        pytest.skip(f"{column} is not a hierarchy column")
+
+    row_0 = row - 1  # convert 1-based to 0-based
+    shadow = get_shadow_json(browser)
+    is_inherited = shadow[column][row_0]
+    assert is_inherited is True, (
+        f"Expected row {row} col '{column}' to be inherited (shadow=True), "
+        f"but shadow=False (explicit)"
+    )
+
+    # Navigate to the target row/col and verify the displayed value
+    col = COLUMN_INDEX[column]
+    current_col = active_grid_cell["col"]
+    current_row = active_grid_cell["row"]
+
+    row_steps = row - current_row
+    if row_steps > 0:
+        for _ in range(row_steps):
+            ActionChains(browser).send_keys(Keys.ARROW_DOWN).perform()
+            time.sleep(0.1)
+    elif row_steps < 0:
+        for _ in range(abs(row_steps)):
+            ActionChains(browser).send_keys(Keys.ARROW_UP).perform()
+            time.sleep(0.1)
+
+    col_steps = col - current_col
+    if col_steps > 0:
+        for _ in range(col_steps):
+            ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
+            time.sleep(0.1)
+    elif col_steps < 0:
+        for _ in range(abs(col_steps)):
+            ActionChains(browser).send_keys(Keys.ARROW_LEFT).perform()
+            time.sleep(0.1)
+
+    ActionChains(browser).send_keys(Keys.F2).perform()
+    editor = WebDriverWait(browser, 10).until(
+        EC.presence_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+    assert editor.get_attribute("value") == value, (
+        f"Expected row {row} col '{column}' to display '{value}', "
+        f"got '{editor.get_attribute('value')}'"
+    )
+    editor.send_keys(Keys.ESCAPE)
+    WebDriverWait(browser, 10).until(
+        EC.invisibility_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+    active_grid_cell["col"] = col
+    active_grid_cell["row"] = row
+
+
+@when("I trigger cell changed")
+def trigger_cell_changed(browser, active_grid_cell):
+    """Re-enter the current grid cell's value to fire _on_cell_changed.
+
+    Opens the editor on the current grid cell, re-types the existing value,
+    and commits with Enter. This fires the MutationObserver -> setCellchanged
+    -> _on_cell_changed chain without navigating away, which is the real-world
+    trigger that could overwrite a moved value if explicit marking in
+    _on_move/_user_data is not working correctly.
+
+    Re-clicks the cell first because grid.data reassignment in _on_cell_changed
+    re-renders the grid and loses focus.
+    """
+    _click_grid_cell(browser, active_grid_cell["col"], active_grid_cell["row"])
+    ActionChains(browser).send_keys(Keys.F2).perform()
+    editor = WebDriverWait(browser, 10).until(
+        EC.presence_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+    existing = editor.get_attribute("value")
+    editor.send_keys(existing)
+    editor.send_keys(Keys.RETURN)
+    WebDriverWait(browser, 10).until(
+        EC.invisibility_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+    # Wait for _on_cell_changed background thread to complete
+    time.sleep(0.6)
 
 
 @when("I use keyboard Alt+Shift+Right to move the value right")

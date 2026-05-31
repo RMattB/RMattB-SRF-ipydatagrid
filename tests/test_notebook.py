@@ -13,7 +13,12 @@ def test_grid_loads(tb):
 
 @testbook(NOTEBOOK, execute=True)
 def test_dataframe_loads(tb):
-    """Verify sample data loads with expected columns."""
+    """Verify sample data loads with expected user-facing columns.
+
+    Checks that all expected columns are present as a subset — df also
+    contains internal shadow and cleared columns (_*_inherited, _*_cleared)
+    which are hidden in the grid and not part of the user-facing schema.
+    """
     columns = tb.value("list(df.columns)")
     expected = [
         "category",
@@ -35,7 +40,9 @@ def test_dataframe_loads(tb):
         "notes 3 label",
         "notes 3 value",
     ]
-    assert columns == expected
+    assert all(col in columns for col in expected), (
+        f"Missing columns: {[c for c in expected if c not in columns]}"
+    )
 
 
 @testbook(NOTEBOOK, execute=True)

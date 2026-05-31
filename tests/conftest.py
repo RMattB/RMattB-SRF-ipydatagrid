@@ -28,6 +28,33 @@ GRID_ROW1_LY = 36
 GRID_STATE_DIR = os.path.join(os.path.dirname(__file__), "step_defs")
 
 
+def get_shadow_json(browser, timeout=5):
+    """Read shadow column state from the #shift-cell-widget DOM element.
+
+    ShiftCellWidget renders a hidden div with id='shift-cell-widget' and
+    data-shadow set to a JSON dict of {col_name: [bool, ...]} written by
+    Python's _write_shadow_json() after every _on_move and _on_cell_changed.
+
+    Returns the parsed dict, or raises RuntimeError on timeout.
+    """
+    import json
+    import time as _time
+
+    deadline = _time.time() + timeout
+    while _time.time() < deadline:
+        raw = browser.execute_script(
+            "return document.getElementById('shift-cell-widget')?.dataset?.shadow;"
+        )
+        if raw and raw != "{}":
+            return json.loads(raw)
+        _time.sleep(0.1)
+
+    raise RuntimeError(
+        f"get_shadow_json timed out after {timeout}s — "
+        "#shift-cell-widget[data-shadow] not available or empty"
+    )
+
+
 def export_grid_state(browser, test_name):
     """Export current grid data to a CSV snapshot in tests/step_defs/.
 
