@@ -275,43 +275,40 @@
           * ~~Ensure all shadow column writes use `bool(...)` not `numpy.bool_`~~
           * ~~Can be applied as a one-liner fix to Chunk 2's write path~~
           * ~~Depends on: Chunk 2~~
-          * inherited rows should update automatically (in most cases):
+          * inherited rows update automatically:
             ```mermaid
             sequenceDiagram
                 participant User
                 participant Canvas as lumino canvas
-                participant DOM as DOM (grid.node)
-                participant ESM as ShiftCellWidget ESM (React)
-                participant Traitlet as cellchanged traitlet
-                participant Python as _on_cell_changed (thread)
+                participant ipydatagrid as ipydatagrid (Python)
+                participant Handler as _on_cell_change (kernel thread)
                 participant UserData as _user_data (source of truth)
+                participant Thread as background thread
                 participant GridData as grid.data (display model)
                 participant Renderer as VegaExpr renderer
             
                 User->>Canvas: types value, presses Enter
-                Canvas->>DOM: removes lm-DataGrid-cellEditorOccluder
-                DOM->>ESM: MutationObserver fires
-                ESM->>Traitlet: setCellchanged(timestamp)
-                Traitlet->>Python: observe() fires _on_cell_changed
-                Python->>Python: sleep(0.3s) — wait for ipydatagrid to write grid.data
-                Python->>Traitlet: updating = True — suppress re-entrancy in ESM
-                Python->>UserData: sync explicit rows from grid.data
-                Python->>UserData: recompute inherited values via _apply_inherited_values
-                Python->>GridData: grid.data = data — full reassignment
+                Canvas->>ipydatagrid: cell-changed comm msg (value included)
+                ipydatagrid->>Handler: on_cell_change fires synchronously
+                Handler->>Handler: shift_widget.updating? skip if True
+                Handler->>UserData: update _user_data[row][col] directly
+                Handler->>Thread: spawn debounced timer (50ms)
+                Thread->>Thread: acquire _user_data_lock
+                Thread->>Thread: check _move_generation unchanged
+                Thread->>UserData: _apply_inherited_values on copy
+                Thread->>GridData: grid.data = data — full reassignment
                 GridData->>Renderer: front-end re-renders all rows
                 Renderer->>Canvas: light text for inherited, dark for explicit
-                Python->>Traitlet: updating = False
+                Thread->>Thread: release lock, updating = False
             ```
             * Why each layer matters
-              * **lumino canvas → DOM:** The grid editor is a real HTML input that lumino attaches and detaches from `grid.node` as a `lm-DataGrid-cellEditorOccluder`. This is the only reliable DOM signal that a user edit committed — `grid.on_cell_change` was unusable because it also fires for programmatic writes.
-              * **DOM → ESM (MutationObserver):** The React widget is already mounted and watching `grid.node`. It catches the occluder removal without any click or console interaction. `updatingRef` (a React ref) lets the closure see the latest `updating` value without re-registering the observer — a plain prop would be stale in the closure.
-              * **ESM → traitlet (setCellchanged):** IPyReact auto-generates `setCellchanged` from the `cellchanged` traitlet. It handles the WebSocket sync to Python — no `model` access needed.
-              * **Traitlet → Python thread:** `observe()` fires synchronously on the kernel thread, but the actual work runs in a background thread with a 0.3s delay. The delay is needed because ipydatagrid updates `grid.data` asynchronously after the WebSocket message arrives — without it, `grid.data` still has the old value.
-              * **`_user_data` (source of truth):** This is the key architectural decision. `grid.data` can't be used as the source of truth because:
-                * It contains inherited values filled in by `_apply_inherited_values` — indistinguishable from explicit values
-                * `grid.data = data` overwrites it on every update, resetting shadow columns
-              * `_user_data` holds only explicitly entered values (empty string for inherited rows) and its own shadow columns, maintained independently of `grid.data`. This makes recomputation from scratch reliable on every edit.
-              * **`grid.data = data` (full reassignment):** Individual `set_cell_value_by_index` calls send `cell-changed` messages to the front-end but don't refresh `cell.metadata.data` — the full row snapshot that `VegaExpr` reads. Full reassignment forces a complete re-render so the renderer sees updated shadow column values.
+              * **`grid.on_cell_change`:** ipydatagrid calls registered handlers with `{row, column, value}` whenever a cell is committed — by the user OR by `set_cell_value_by_index`. The `shift_widget.updating` guard filters out programmatic writes (from `_on_move` and `grid.data = data`).
+              * **Synchronous `_user_data` update:** The handler runs on the kernel thread and updates `_user_data` immediately — no sleep, no re-read of `grid.data`. The edited value arrives directly in the `cell` dict.
+              * **Debounced background thread:** A 50ms `threading.Timer` coalesces rapid calls (e.g. multi-cell Delete) into one recomputation. The timer is cancelled and restarted on each call within the debounce window.
+              * **`_user_data_lock`:** Serialises access between the background thread (`_apply_inherited_values` + `_user_data` shadow update) and `_on_move` (which also writes `_user_data` on the kernel thread). Prevents the thread from reading a half-updated `_user_data`.
+              * **`_move_generation` counter:** Incremented by `_on_move` inside the lock. The thread checks it inside the lock — if it changed since the edit fired, a move happened after the edit, so `grid.data = data` is skipped to avoid overwriting the move result.
+              * **`_user_data` (source of truth):** Holds only explicitly entered values (empty string for inherited rows) and shadow/cleared columns. `grid.data` is derived — it contains inherited values filled in by `_apply_inherited_values` that are indistinguishable from explicit values without the shadow columns.
+              * **`grid.data = data` (full reassignment):** Required because `set_cell_value_by_index` doesn't refresh `cell.metadata.data` — the full row snapshot that `VegaExpr` reads for the grey/black text renderer. Full reassignment forces a complete re-render.
         * ~~Chunk 4.1 - fix resulting ui bugs~~
           * ~~edits to any col:"item or task" cell are lost~~
           * ~~after editing ordinary cell, focus is lost~~
@@ -323,8 +320,17 @@
           * ~~Depends on: Chunks 2, 3, 4 all passing~~
         * ~~Chunk 6 — Regression test~~
           * ~~Add a Gherkin scenario + step def: edit a hierarchy grid cell, verify adjacent rows update their inherited display~~
-        * bug: moving category value loses focus
-        * some shell exceptions
+        * ~~bug: moving category value loses focus~~
+          * ~~Root cause: `grid.data = data` in `_on_move` called `replaceTransforms` in ipydatagrid's JS, which cleared lumino's `selectionModel` and dropped DOM focus~~
+          * ~~Fix: removed `grid.data = data` from `_on_move`; swaps now use `set_cell_value_by_index` only; focus restored via `shadow_json` useEffect calling `viewport.focus()` after every shadow write~~
+          * ~~`_user_data` shadow columns updated in `_on_move` via `_apply_inherited_values` on a copy, without reassigning `grid.data`~~
+          * ~~Refactor: replaced `cellchanged` traitlet + MutationObserver + 0.15s sleep with `grid.on_cell_change`~~
+            * ~~Old approach: MutationObserver detected editor close → set `cellchanged` traitlet → background thread slept 0.15s → re-read `grid.data` to find what changed — fragile, racy~~
+            * ~~New approach: `grid.on_cell_change(_on_cell_change)` receives the edited cell's value directly and synchronously; no sleep, no re-read~~
+            * ~~`_user_data` updated synchronously on kernel thread; background thread only does `_apply_inherited_values` + `grid.data = data`~~
+            * ~~`_user_data_lock` + `_move_generation` counter prevent races between `_on_cell_change` background thread and `_on_move` kernel thread~~
+            * ~~Debounced 50ms timer coalesces rapid `on_cell_change` calls (e.g. multi-cell Delete) into one recomputation~~
+            * ~~`set_cell_value_by_index` in `_on_move` guarded with `shift_widget.updating = True` to prevent spurious `on_cell_change` from programmatic writes~~
   #### Scenario: As a business owner, I want to reorder a single row
     * Given I focus on a grid cell in a row
     * When I use keyboard to move row up
@@ -481,15 +487,19 @@
   * ~~make notebook test window shorter, 800~~
   * ~~show modifier & arrow keys' active keydowns with cursor~~
   * ~~ensure that all threads file names are prefixed with sortable date~~
+  * should test-bdd include a notebook clean at the beginning?
   * why / rationale col
   * other cols use w words?
-  * save to /threads/raw/
+  * save, dated to /threads/raw/
+  * "shadow" has 2 uses, oops
+  * some shell exceptions
   * doc local test config with jupyter_lab_config.py
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * doc stack layers' key capture with a table of layers vs keys
   * monitor to see if running out of empty rows, and add in batches of 10, due to delay
   * check for / use more built-in or library step definitions
   * factor out shared bdd test step definitions like store_focused_col_row()
+  * speed up delete tests with poll for the shadow_json to update (same pattern as `check_row_inherits_value`) rather than sleeping a fixed amount
   * improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
     * AST-based checking would catch:

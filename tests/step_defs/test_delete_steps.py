@@ -52,7 +52,9 @@ def delete_grid_cell_contents(browser):
     # Send Delete to viewport which has lumino's keydown listener registered
     viewport = browser.find_element(By.CSS_SELECTOR, ".lm-DataGrid-viewport")
     ActionChains(browser).move_to_element(viewport).send_keys(Keys.DELETE).perform()
-    time.sleep(0.3)
+    # Wait for _on_cell_change background thread to recompute inheritance
+    # and send grid.data = data to the browser.
+    time.sleep(1.5)
     # Scroll grid back to col 1 - Ctrl+Left jumps to col 0 and scrolls there
     (
         ActionChains(browser)

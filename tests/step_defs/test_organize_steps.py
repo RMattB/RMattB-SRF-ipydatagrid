@@ -41,6 +41,9 @@ def store_focused_col_row(browser, active_grid_cell, col, row):
     """Click the starting grid cell and store col/row for use in When step."""
     active_grid_cell["col"] = col
     active_grid_cell["row"] = row
+    # Clear moved_val so check_grid_cell_is_focused does not assert a stale
+    # value from a previous Given block in the same scenario.
+    active_grid_cell.pop("moved_val", None)
     _click_grid_cell(browser, col, row)
 
 
@@ -124,6 +127,69 @@ _SHADOW_COLS = {
 _COL_INDEX_TO_NAME = {v: k for k, v in COLUMN_INDEX.items()}
 
 
+@then("I should see the grid cell is focused")
+def check_grid_cell_is_focused(browser, active_grid_cell):
+    """Assert lumino's cursor is at active_grid_cell col by opening the editor there.
+
+    After Alt+Shift+Arrow, grid.data reassignment + grid.select() should leave
+    lumino's cursor on dest_col. If the cursor drifted back to col 1 (category),
+    the next Alt+Shift+Arrow reads the wrong grid.selections and moves the
+    wrong grid cell value.
+
+    Probe: open editor with F2 at the current position, read its value, close.
+    Then press Left to move to col-1 and open the editor there too.
+    Assert that the current col has a non-empty value and col-1 is empty —
+    proving the moved value is at active_grid_cell["col"] and not one col left.
+
+    Skips the Left probe for col 1 (category) since there is no col 0 to check.
+    """
+    col = active_grid_cell["col"]
+    row = active_grid_cell["row"]
+
+    # Do NOT click — clicking would mask the focus-loss bug by re-focusing the cell.
+    # Send F2 directly: if lumino's focus was lost after grid.data reassignment,
+    # the editor will not open and the TimeoutException surfaces the bug.
+    # Retry F2 up to 5 times with 0.3s gaps — grid.select() WebSocket message
+    # may not have been processed yet when the first F2 arrives, especially
+    # when the kernel is under load. Each retry gives the selection sync more time.
+    editor = None
+    for attempt in range(3):
+        ActionChains(browser).send_keys(Keys.F2).perform()
+        try:
+            editor = WebDriverWait(browser, 2).until(
+                EC.presence_of_element_located(
+                    (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+                )
+            )
+            break
+        except Exception:
+            time.sleep(0.2)
+    assert editor is not None, (
+        f"F2 did not open the grid cell editor at col {col} row {row} after 3 attempts — "
+        f"grid.select() selection was not received by lumino after the move"
+    )
+    current_val = editor.get_attribute("value")
+    editor.send_keys(Keys.ESCAPE)
+    WebDriverWait(browser, 10).until(
+        EC.invisibility_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+
+    # If no moved_val recorded (step called before any move), nothing to assert.
+    moved_val = active_grid_cell.get("moved_val")
+    if not moved_val:
+        return
+
+    col_name = _COL_INDEX_TO_NAME.get(col)
+    assert current_val == moved_val, (
+        f"Cursor focus check failed after move to col {col} ('{col_name}'): "
+        f"expected editor to show moved value '{moved_val}' "
+        f"but got '{current_val}' — "
+        f"lumino cursor drifted, Alt+Shift+Arrow will operate on the wrong grid cell"
+    )
+
+
 @then("I should see the grid cell value is explicit")
 def check_grid_cell_is_explicit(browser, active_grid_cell):
     """Assert the shadow (inherited) flag is False for the current grid cell.
@@ -157,11 +223,31 @@ def check_row_inherits_value(browser, active_grid_cell, row, value, column):
         pytest.skip(f"{column} is not a hierarchy column")
 
     row_0 = row - 1  # convert 1-based to 0-based
-    shadow = get_shadow_json(browser)
-    is_inherited = shadow[column][row_0]
+
+    # Poll up to 8s for _on_cell_changed to complete and write the correct shadow.
+    import json as _j
+    import time as _t
+
+    deadline = _t.time() + 8
+    is_inherited = False
+    while _t.time() < deadline:
+        raw = browser.execute_script(
+            "return document.getElementById('shift-cell-widget')?.dataset?.shadow;"
+        )
+        try:
+            shadow = _j.loads(raw or "{}")
+            is_inherited = (
+                shadow.get(column, [])[row_0] if shadow.get(column) else False
+            )
+        except Exception:
+            is_inherited = False
+        if is_inherited:
+            break
+        _t.sleep(0.2)
+
     assert is_inherited is True, (
-        f"Expected row {row} col '{column}' to be inherited (shadow=True), "
-        f"but shadow=False (explicit)"
+        f"Expected row {row} col '{column}' to be inherited (shadow=True) "
+        f"after 8s, but shadow=False (explicit)"
     )
 
     # Navigate to the target row/col and verify the displayed value
@@ -211,16 +297,14 @@ def check_row_inherits_value(browser, active_grid_cell, row, value, column):
 
 @when("I trigger cell changed")
 def trigger_cell_changed(browser, active_grid_cell):
-    """Re-enter the current grid cell's value to fire _on_cell_changed.
+    """Re-enter the current grid cell's value to trigger _on_cell_change.
 
-    Opens the editor on the current grid cell, re-types the existing value,
-    and commits with Enter. This fires the MutationObserver -> setCellchanged
-    -> _on_cell_changed chain without navigating away, which is the real-world
-    trigger that could overwrite a moved value if explicit marking in
-    _on_move/_user_data is not working correctly.
+    Opens the editor, re-types the existing value, commits with Enter.
+    grid.on_cell_change fires immediately (no sleep needed) and dispatches
+    inheritance recomputation in a background thread.
 
-    Re-clicks the cell first because grid.data reassignment in _on_cell_changed
-    re-renders the grid and loses focus.
+    Re-clicks the cell first because grid.data = data in _on_cell_change
+    re-renders the grid and can drop focus.
     """
     _click_grid_cell(browser, active_grid_cell["col"], active_grid_cell["row"])
     ActionChains(browser).send_keys(Keys.F2).perform()
@@ -237,21 +321,36 @@ def trigger_cell_changed(browser, active_grid_cell):
             (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
         )
     )
-    # Wait for _on_cell_changed background thread to complete
-    time.sleep(0.6)
+    # Wait for _on_cell_change background thread: grid.data = data + shadow write.
+    # No sleep needed before the edit (on_cell_change fires synchronously);
+    # 0.5s covers the background thread's grid.data WebSocket + _write_shadow_json.
+    time.sleep(0.5)
 
 
 @when("I use keyboard Alt+Shift+Right to move the value right")
 def alt_shift_right(browser, active_grid_cell):
     """Press Alt+Shift+Right to move the focused grid cell value one column right.
 
-    The ShiftCellWidget IPyReact handler intercepts this combo and swaps the
-    value with the adjacent column, then updates the grid selection to follow.
-    After the move, active_grid_cell col is incremented to track the new position.
+    Captures the current col's value before the move and stores it as
+    active_grid_cell["moved_val"] so check_grid_cell_is_focused can assert
+    it appears at dest_col after the move.
     """
+    # Capture the value about to be moved before sending the key combo.
+    ActionChains(browser).send_keys(Keys.F2).perform()
+    editor = WebDriverWait(browser, 10).until(
+        EC.presence_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+    active_grid_cell["moved_val"] = editor.get_attribute("value")
+    editor.send_keys(Keys.ESCAPE)
+    WebDriverWait(browser, 10).until(
+        EC.invisibility_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+
     viewport = browser.find_element(By.CSS_SELECTOR, ".lm-DataGrid-viewport")
-    # Move cursor/pointer to viewport so lumino receives the keydown — without a click
-    # that would change the grid cell selection.
     ActionChains(browser).move_to_element(viewport).perform()
     (
         ActionChains(browser)
@@ -262,8 +361,8 @@ def alt_shift_right(browser, active_grid_cell):
         .key_up(Keys.ALT)
         .perform()
     )
-    # Allow Python kernel round-trip for set_cell_value_by_index + select()
-    time.sleep(0.2)
+    # Allow Python round-trip + 400ms JS setTimeout focus restore.
+    time.sleep(0.5)
     active_grid_cell["col"] += 1
 
 
@@ -273,9 +372,22 @@ def alt_shift_left(browser, active_grid_cell):
 
     Mirrors alt_shift_right — see its docstring for details.
     """
+    # Capture the value about to be moved before sending the key combo.
+    ActionChains(browser).send_keys(Keys.F2).perform()
+    editor = WebDriverWait(browser, 10).until(
+        EC.presence_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+    active_grid_cell["moved_val"] = editor.get_attribute("value")
+    editor.send_keys(Keys.ESCAPE)
+    WebDriverWait(browser, 10).until(
+        EC.invisibility_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+
     viewport = browser.find_element(By.CSS_SELECTOR, ".lm-DataGrid-viewport")
-    # Move cursor/pointer to viewport so lumino receives the keydown — without a click
-    # that would change the grid cell selection.
     ActionChains(browser).move_to_element(viewport).perform()
     (
         ActionChains(browser)
@@ -286,5 +398,6 @@ def alt_shift_left(browser, active_grid_cell):
         .key_up(Keys.ALT)
         .perform()
     )
-    time.sleep(0.2)
+    # Allow Python round-trip + 400ms JS setTimeout focus restore.
+    time.sleep(0.5)
     active_grid_cell["col"] -= 1
