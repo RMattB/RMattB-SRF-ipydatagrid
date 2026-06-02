@@ -16,6 +16,6 @@ Feature: Update data in grid
     And I enter a grid cell value of "test-edit03" for "shipping"
     And I enter a grid cell value of "3" for "urgency"
     And I enter a grid cell value of "3" for "importance"
-    And I enter a grid cell value of "test-edit03" for "sop"
+    And I enter a grid cell value of "test-edit03" for "how/sop"
     And I save the notebook
     Then the grid cell values should be saved in the notebook

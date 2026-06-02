@@ -32,13 +32,14 @@ COLUMN_INDEX = {
     "shipping": 9,
     "urgency": 10,
     "importance": 11,
-    "sop": 12,
-    "notes 1 label": 13,
-    "notes 1 value": 14,
-    "notes 2 label": 15,
-    "notes 2 value": 16,
-    "notes 3 label": 17,
-    "notes 3 value": 18,
+    "how/sop": 12,
+    "why/rationale": 13,
+    "notes 1 label": 14,
+    "notes 1 value": 15,
+    "notes 2 label": 16,
+    "notes 2 value": 17,
+    "notes 3 label": 18,
+    "notes 3 value": 19,
 }
 
 

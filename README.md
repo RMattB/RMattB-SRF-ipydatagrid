@@ -84,7 +84,7 @@
     * ~~start requirements~~
     * ~~tech stack dependency management: Python only (Node.js optional for dev tooling like ESLint/Prettier)~~
     * ~~create and open a notebook~~
-    * ~~populate column headings from: category, item or task, supplier, each, qty, ext, shipping, notes, urgency, importance, sop~~
+    * ~~populate column headings from: category, item or task, supplier, each, qty, ext, shipping, notes, urgency, importance, how/sop~~
     * ~~save this as the default notebook ipynb file~~
   #### Scenario: As a business owner, I want to read data from a row
     * Given I can see row 2
@@ -98,7 +98,7 @@
     * And I should see "-" in the "notes" column
     * And I should see "4" in the "urgency" column
     * And I should see "4" in the "importance" column
-    * And I should see "new" in the "sop" column
+    * And I should see "new" in the "how/sop" column
   * Tasks
     * ~~programatically import sample data from /tests/samples.csv~~
 ### Feature: Update
@@ -118,7 +118,7 @@
     * And I enter a grid cell value of "test-edit03" for "notes"
     * And I enter a grid cell value of "3" for "urgency"
     * And I enter a grid cell value of "3" for "importance"
-    * And I enter a grid cell value of "test-edit03" for "sop"
+    * And I enter a grid cell value of "test-edit03" for "how/sop"
     * And I save the notebook
     * Then the grid cell values should be saved in the notebook
   * Tasks
@@ -364,6 +364,8 @@
 ### Feature: Visualize
 ### Feature: Schedule
 ### Feature: Work Offline
+### Feature: Assignment
+### Feature: Location
 ## Lint tests
   See LINTING.md and ./scripts/lint.sh
   * vale prose linter
@@ -542,8 +544,14 @@
           F -- "pd.read_csv\non notebook load" --> UD
       ```
   * ~~"shadow" has 2 uses, oops - renamed to filldown~~
-  * should test-bdd include a notebook clean at the beginning?
-  * why / rationale col, other cols use w words?
+  * ~~should test-bdd include a notebook clean at the beginning? already is.~~
+  * ~~rationale col, other cols use w words?~~
+    * ~~what = item or task~~
+    * ~~how/sop - rename~~
+    * ~~why/rationale - add~~
+    * ~~when - see ### Feature: Schedule~~
+    * ~~who - future user integration - see ### Feature: Assignment~~
+    * ~~where - future location integration - see ### Feature: Location~~
   * save, dated to /threads/raw/
   * some shell exceptions
   * doc local test config with jupyter_lab_config.py
