@@ -1,7 +1,7 @@
 # Augmented Jupyter ipydatagrid with React
   * Rendered: /nice-md-outline-renderer.html
 ## LLM Agent Instructions
-  * Check / read ~/.claude/agents.md at thread start. Do not copy its contents here or to this project's /.claude/agents.md .
+  * Read ~/.claude/agents.md at thread start. Do not copy its contents here or to this project's /.claude/agents.md
 ## Goals
   1. ease the farm data input bottleneck for farm business owners
   1. use familiar spreadsheet ux features to speed data creation
@@ -487,9 +487,62 @@
   * ~~make notebook test window shorter, 800~~
   * ~~show modifier & arrow keys' active keydowns with cursor~~
   * ~~ensure that all threads file names are prefixed with sortable date~~
+  * ~~doc mvc classes, inside venn diagram of stack layers, as 2 separate svg renderings: 1: plantuml and 2: mermaid graph TD~~
+    * plantuml
+      ![MVC stack PlantUML](threads/2026-06-02%20mvc-stack-plantuml.svg)
+    * mermaid
+      ```mermaid
+        graph TD
+          subgraph Browser["Browser / JupyterLab"]
+              subgraph React["React Layer (IPyReact)"]
+                  V["View\nShiftCellWidget\n_esm JSX\nkeydown handler\nuseEffect / viewport.focus()"]
+              end
+              subgraph Lumino["Lumino / ipydatagrid"]
+                  W["Widget\nDataGrid canvas\nlm-DataGrid-viewport\ncellEditorInput"]
+              end
+          end
+          subgraph Kernel["Python Kernel"]
+              subgraph Model["Model Layer"]
+                  UD["_user_data\nDataFrame\nsource of truth\nexplicit values only"]
+                  SC["Shadow cols\n_*_inherited\n_*_cleared\nbooleans"]
+                  GD["grid.data\nDataFrame\ndisplay model\nfilled by _apply_inherited_values"]
+              end
+              subgraph Controller["Controller Layer"]
+                  OM["_on_move\nAlt+Shift+Arrow\nswaps cols\nupdates _user_data\nincrements _move_generation"]
+                  OC["_on_cell_change\ngrid.on_cell_change\nupdates _user_data\ndebounces 50ms thread"]
+                  AIV["_apply_inherited_values\nfill-down hierarchy\nmutates data copy"]
+                  WSJ["_write_shadow_json\nencodes shadow state\nto shift_widget.shadow_json DOM"]
+              end
+              subgraph Sync["Traitlet Sync\nIPyReact bridge"]
+                  T1["move traitlet\nJS sets right|ts\nPython observes"]
+                  T2["updating traitlet\nre-entrancy guard\nprogrammatic writes"]
+                  T3["shadow_json traitlet\nDOM data-shadow attr\ntest inspection"]
+              end
+          end
+          subgraph CSV["Persistent Storage"]
+              F["tests/samples.csv\n18 user cols\n+ shadow cols at runtime"]
+          end
+      
+          V -- "setMove(direction|ts)" --> T1
+          T1 --> OM
+          OM -- "set_cell_value_by_index" --> W
+          OM -- "grid.select()" --> W
+          W -- "on_cell_change fires" --> OC
+          OC -- "debounced Timer 50ms" --> AIV
+          AIV --> GD
+          GD -- "grid.data = data\nWebSocket comm" --> W
+          OM --> WSJ
+          OC --> WSJ
+          WSJ --> T3
+          T3 -- "data-shadow attr" --> V
+          T2 -- "blocks OC during\nprogrammatic write" --> OC
+          UD -- "copy for recompute" --> AIV
+          OM -- "write explicit values" --> UD
+          OC -- "write explicit values" --> UD
+          F -- "pd.read_csv\non notebook load" --> UD
+      ```
   * should test-bdd include a notebook clean at the beginning?
-  * why / rationale col
-  * other cols use w words?
+  * why / rationale col, other cols use w words?
   * save, dated to /threads/raw/
   * "shadow" has 2 uses, oops
   * some shell exceptions

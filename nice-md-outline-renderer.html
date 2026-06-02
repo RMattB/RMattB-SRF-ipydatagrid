@@ -233,6 +233,9 @@
                 padding: 2.5rem;
                 color: hsl(190, 10%, 50%);
             }
+            /* Mermaid diagram font size — overridden via JS post-processing
+               because Mermaid@11 injects font-size as an inline style attribute
+               on the SVG root, which defeats external CSS rules. */
             .error {
                 background-color: hsl(360, 60%, 90%);
                 border: 0.063rem solid hsl(360, 60%, 80%);
@@ -356,11 +359,18 @@
                     const mermaidBlocks = contentDiv.querySelectorAll(
                         "code.language-mermaid",
                     );
+                    const MERMAID_FONT_SIZE = "24px";
                     for (const block of mermaidBlocks) {
                         const pre = block.parentElement;
                         const graphDef = block.textContent;
                         const id = `mermaid-${Math.random().toString(36).slice(2)}`;
-                        const { svg } = await mermaid.render(id, graphDef);
+                        let { svg } = await mermaid.render(id, graphDef);
+                        // Mermaid@11 injects font-size as an inline style on <svg>.
+                        // Replace it directly in the SVG string so CSS cannot override it.
+                        svg = svg.replace(
+                            /(\bfont-size\s*:\s*)[^;"]+/g,
+                            `$1${MERMAID_FONT_SIZE}`,
+                        );
                         const wrapper = document.createElement("div");
                         wrapper.className = "mermaid";
                         wrapper.innerHTML = svg;

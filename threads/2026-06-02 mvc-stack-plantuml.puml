@@ -1,0 +1,169 @@
+@startuml mvc-stack
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontSize 13
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam shadowing false
+
+title MVC Classes — datagrid-react stack layers
+
+' ── BROWSER LAYER ─────────────────────────────────────────
+package "Browser / JupyterLab" #EEF4FF {
+
+  package "React Layer (IPyReact) — View" #D0E8FF {
+    class ShiftCellWidget {
+      + _esm : JSX
+      + move : Unicode traitlet
+      + updating : Bool traitlet
+      + shadow_json : Unicode traitlet
+      --
+      handleKeyDown(e) : void
+      useEffect(shadow_json) : void
+      setMove(direction|ts) : void
+      viewport.focus() : void
+    }
+  }
+
+  package "Lumino / ipydatagrid — UI" #D6EAF8 {
+    class DataGrid {
+      + data : DataFrame
+      + selections : list
+      + column_widths : dict
+      + renderers : dict
+      --
+      set_cell_value_by_index(col, row, val)
+      select(row, col, clear_mode)
+      on_cell_change(handler)
+    }
+  }
+
+}
+
+' ── TRAITLET BRIDGE ───────────────────────────────────────
+package "Traitlet Sync — IPyReact bridge" #FFFDE7 {
+  class Traitlets {
+    + move : Unicode (sync=True)
+    + updating : Bool (sync=True)
+    + shadow_json : Unicode (sync=True)
+  }
+}
+
+' ── PYTHON KERNEL ─────────────────────────────────────────
+package "Python Kernel" #F0FFF0 {
+
+  package "Controller" #C8F0C8 {
+    class _on_move {
+      --
+      reads grid.selections
+      swaps via set_cell_value_by_index
+      increments _move_generation
+      updates _user_data explicit flags
+      calls _apply_inherited_values
+      calls _write_shadow_json
+    }
+
+    class _on_cell_change {
+      cell : dict {row, column, value}
+      --
+      guards shift_widget.updating
+      updates _user_data synchronously
+      cancels pending debounce timer
+      spawns 50ms threading.Timer
+    }
+
+    class _apply_inherited_values {
+      data : DataFrame (mutated in place)
+      --
+      fill-down HIERARCHY_COLS
+      sets _*_inherited booleans
+      respects _*_cleared flags
+    }
+
+    class _write_shadow_json {
+      --
+      encodes shadow col state
+      sets shift_widget.shadow_json
+    }
+
+    class DebounceThread {
+      _pending_recompute_timer : Timer
+      _user_data_lock : Lock
+      _move_generation : int
+      --
+      acquires _user_data_lock
+      checks _move_generation unchanged
+      calls _apply_inherited_values
+      assigns grid.data = data
+      restores grid.select
+    }
+  }
+
+  package "Model" #E8F8E8 {
+    class _user_data << (D,#88CC88) DataFrame >> {
+      18 explicit user columns
+      _*_inherited : bool cols
+      _*_cleared : bool cols
+      --
+      source of truth
+      empty string for inherited rows
+    }
+
+    class GridData << (D,#88CC88) DataFrame >> {
+      18 user columns + shadow cols
+      --
+      display model
+      derived via _apply_inherited_values
+      written to grid.data
+    }
+
+    class Constants {
+      HIERARCHY_COLS : list
+      SHADOW_COLS : dict
+      CLEARED_COLS : dict
+    }
+  }
+
+}
+
+' ── STORAGE ───────────────────────────────────────────────
+package "Persistent Storage" #FFF3E0 {
+  class SamplesCSV << (F,#FFCC88) file >> {
+    tests/samples.csv
+    --
+    18 user columns
+    shadow cols added at runtime
+  }
+}
+
+' ── RELATIONSHIPS ─────────────────────────────────────────
+
+ShiftCellWidget "1" ..> Traitlets : setMove()\nsets move traitlet
+Traitlets ..> _on_move : observe(move)\ntriggers
+Traitlets ..> _on_cell_change : updating guard\nblocks re-entrancy
+
+_on_move --> DataGrid : set_cell_value_by_index\nselect()
+_on_move --> _user_data : writes explicit values\nclears _*_inherited
+_on_move --> _apply_inherited_values : calls after swap
+_on_move --> _write_shadow_json : calls after update
+
+_on_cell_change --> _user_data : updates synchronously
+_on_cell_change --> DebounceThread : spawns 50ms timer
+
+DebounceThread --> _apply_inherited_values : calls
+DebounceThread --> GridData : populates display model
+DebounceThread --> DataGrid : grid.data = data\nrestore selections
+
+_apply_inherited_values --> _user_data : reads copy
+_apply_inherited_values --> GridData : fills display model
+
+_write_shadow_json --> Traitlets : sets shadow_json
+Traitlets ..> ShiftCellWidget : shadow_json\ndata-shadow attr\nviewport.focus()
+
+DataGrid ..> _on_cell_change : on_cell_change fires\nfor user edits
+DataGrid ..> ShiftCellWidget : rendered in\nnotebook cell output
+
+SamplesCSV --> _user_data : pd.read_csv()\non notebook load
+SamplesCSV --> GridData : initial fill via\n_apply_inherited_values
+
+@enduml
