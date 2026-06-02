@@ -20,7 +20,7 @@ Feature: Organize data in grid
     Then I should see the grid cell is focused
     # Trigger _on_cell_changed to confirm the moved value survives inheritance
     # recomputation — regression guard for the bug where _on_move marked
-    # _user_data explicit but left grid.data shadow columns stale, causing
+    # _user_data explicit but left grid.data filldown flag columns stale, causing
     # _on_cell_changed to re-inherit over the moved value.
     When I trigger cell changed
     Then I should see a grid cell value of "test-cat05" for "subcategory"
@@ -42,6 +42,6 @@ Feature: Organize data in grid
     Then I should see the grid cell value is explicit
     # Verify adjacent rows inherit the new category value — regression guard
     # for Chunk 6: edit a hierarchy grid cell, verify rows below update their
-    # shadow-inherited display.
+    # filldown-filled display.
     Then I should see row 6 inherits "test-cat05" for "category"
     Then I should see row 7 inherits "test-cat05" for "category"

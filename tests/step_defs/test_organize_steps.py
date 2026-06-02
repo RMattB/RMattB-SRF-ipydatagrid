@@ -18,7 +18,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-from tests.conftest import export_grid_state, get_shadow_json
+from tests.conftest import export_grid_state, get_filldown_json
 from tests.step_defs.test_update_steps import (
     COLUMN_INDEX,
     _click_grid_cell,
@@ -116,11 +116,11 @@ def check_grid_cell_value(browser, active_grid_cell, value, column):
     export_grid_state(browser, "organize")
 
 
-# Shadow column name map — mirrors SHADOW_COLS in notebook.ipynb
-_SHADOW_COLS = {
-    "category": "_category_inherited",
-    "subcategory": "_subcategory_inherited",
-    "sub-subcategory": "_sub-subcategory_inherited",
+# Filldown column name map — mirrors FILLDOWN_COLS in notebook.ipynb
+_FILLDOWN_COLS = {
+    "category": "_category_filled",
+    "subcategory": "_subcategory_filled",
+    "sub-subcategory": "_sub-subcategory_filled",
 }
 
 # Column index to name map (inverse of COLUMN_INDEX, for hierarchy cols only)
@@ -192,62 +192,62 @@ def check_grid_cell_is_focused(browser, active_grid_cell):
 
 @then("I should see the grid cell value is explicit")
 def check_grid_cell_is_explicit(browser, active_grid_cell):
-    """Assert the shadow (inherited) flag is False for the current grid cell.
+    """Assert the filldown flag is False for the current grid cell.
 
-    Reads shadow state from the #shift-cell-widget DOM element, which
-    ShiftCellWidget keeps up to date via _write_shadow_json() after every
+    Reads filldown state from the #shift-cell-widget DOM element, which
+    ShiftCellWidget keeps up to date via _write_filldown_json() after every
     _on_move and _on_cell_changed call.
     """
     col_name = _COL_INDEX_TO_NAME.get(active_grid_cell["col"])
-    if col_name not in _SHADOW_COLS:
+    if col_name not in _FILLDOWN_COLS:
         return  # non-hierarchy col is always explicit
     row = active_grid_cell["row"] - 1  # convert 1-based to 0-based
-    shadow = get_shadow_json(browser)
-    is_inherited = shadow[col_name][row]
-    assert is_inherited is False, (
+    filldown = get_filldown_json(browser)
+    is_filled = filldown[col_name][row]
+    assert is_filled is False, (
         f"Expected grid cell ({col_name}, row {row}) to be explicit "
-        f"(shadow=False), but shadow=True (still inherited)"
+        f"(filldown=False), but filldown=True (still inherited)"
     )
 
 
 @then(parsers.parse('I should see row {row:d} inherits "{value}" for "{column}"'))
 def check_row_inherits_value(browser, active_grid_cell, row, value, column):
-    """Assert a row displays an inherited (shadow) value for the named column.
+    """Assert a row displays an inherited (filldown flag) value for the named column.
 
-    Checks both that the displayed value matches and that the shadow flag is
+    Checks both that the displayed value matches and that the filldown flag is
     True — confirming the value is inherited from above, not explicitly entered.
-    Uses get_shadow_json for the shadow flag and navigates to the row/column
+    Uses get_filldown_json for the filldown flag and navigates to the row/column
     to read the editor value.
     """
-    if column not in _SHADOW_COLS:
+    if column not in _FILLDOWN_COLS:
         pytest.skip(f"{column} is not a hierarchy column")
 
     row_0 = row - 1  # convert 1-based to 0-based
 
-    # Poll up to 8s for _on_cell_changed to complete and write the correct shadow.
+    # Poll up to 8s for _on_cell_changed to complete and write the correct filldown_json.
     import json as _j
     import time as _t
 
     deadline = _t.time() + 8
-    is_inherited = False
+    is_filled = False
     while _t.time() < deadline:
         raw = browser.execute_script(
-            "return document.getElementById('shift-cell-widget')?.dataset?.shadow;"
+            "return document.getElementById('shift-cell-widget')?.dataset?.filldown;"
         )
         try:
-            shadow = _j.loads(raw or "{}")
-            is_inherited = (
-                shadow.get(column, [])[row_0] if shadow.get(column) else False
+            filldown = _j.loads(raw or "{}")
+            is_filled = (
+                filldown.get(column, [])[row_0] if filldown.get(column) else False
             )
         except Exception:
-            is_inherited = False
-        if is_inherited:
+            is_filled = False
+        if is_filled:
             break
         _t.sleep(0.2)
 
-    assert is_inherited is True, (
-        f"Expected row {row} col '{column}' to be inherited (shadow=True) "
-        f"after 8s, but shadow=False (explicit)"
+    assert is_filled is True, (
+        f"Expected row {row} col '{column}' to be inherited (filldown=True) "
+        f"after 8s, but filldown=False (explicit)"
     )
 
     # Navigate to the target row/col and verify the displayed value
@@ -321,9 +321,9 @@ def trigger_cell_changed(browser, active_grid_cell):
             (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
         )
     )
-    # Wait for _on_cell_change background thread: grid.data = data + shadow write.
+    # Wait for _on_cell_change background thread: grid.data = data + filldown write.
     # No sleep needed before the edit (on_cell_change fires synchronously);
-    # 0.5s covers the background thread's grid.data WebSocket + _write_shadow_json.
+    # 0.5s covers the background thread's grid.data WebSocket + _write_filldown_json.
     time.sleep(0.5)
 
 

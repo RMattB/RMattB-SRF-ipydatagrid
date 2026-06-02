@@ -295,7 +295,7 @@
                 Handler->>Thread: spawn debounced timer (50ms)
                 Thread->>Thread: acquire _user_data_lock
                 Thread->>Thread: check _move_generation unchanged
-                Thread->>UserData: _apply_inherited_values on copy
+                Thread->>UserData: _apply_filldown on copy
                 Thread->>GridData: grid.data = data — full reassignment
                 GridData->>Renderer: front-end re-renders all rows
                 Renderer->>Canvas: light text for inherited, dark for explicit
@@ -305,9 +305,9 @@
               * **`grid.on_cell_change`:** ipydatagrid calls registered handlers with `{row, column, value}` whenever a cell is committed — by the user OR by `set_cell_value_by_index`. The `shift_widget.updating` guard filters out programmatic writes (from `_on_move` and `grid.data = data`).
               * **Synchronous `_user_data` update:** The handler runs on the kernel thread and updates `_user_data` immediately — no sleep, no re-read of `grid.data`. The edited value arrives directly in the `cell` dict.
               * **Debounced background thread:** A 50ms `threading.Timer` coalesces rapid calls (e.g. multi-cell Delete) into one recomputation. The timer is cancelled and restarted on each call within the debounce window.
-              * **`_user_data_lock`:** Serialises access between the background thread (`_apply_inherited_values` + `_user_data` shadow update) and `_on_move` (which also writes `_user_data` on the kernel thread). Prevents the thread from reading a half-updated `_user_data`.
+              * **`_user_data_lock`:** Serialises access between the background thread (`_apply_filldown` + `_user_data` filldown flag update) and `_on_move` (which also writes `_user_data` on the kernel thread). Prevents the thread from reading a half-updated `_user_data`.
               * **`_move_generation` counter:** Incremented by `_on_move` inside the lock. The thread checks it inside the lock — if it changed since the edit fired, a move happened after the edit, so `grid.data = data` is skipped to avoid overwriting the move result.
-              * **`_user_data` (source of truth):** Holds only explicitly entered values (empty string for inherited rows) and shadow/cleared columns. `grid.data` is derived — it contains inherited values filled in by `_apply_inherited_values` that are indistinguishable from explicit values without the shadow columns.
+              * **`_user_data` (source of truth):** Holds only explicitly entered values (empty string for filled-down rows) and filldown flag/cleared columns. `grid.data` is derived — it contains filled-down values populated by `_apply_filldown` that are indistinguishable from explicit values without the filldown flag columns.
               * **`grid.data = data` (full reassignment):** Required because `set_cell_value_by_index` doesn't refresh `cell.metadata.data` — the full row snapshot that `VegaExpr` reads for the grey/black text renderer. Full reassignment forces a complete re-render.
         * ~~Chunk 4.1 - fix resulting ui bugs~~
           * ~~edits to any col:"item or task" cell are lost~~
@@ -504,23 +504,23 @@
           subgraph Kernel["Python Kernel"]
               subgraph Model["Model Layer"]
                   UD["_user_data\nDataFrame\nsource of truth\nexplicit values only"]
-                  SC["Shadow cols\n_*_inherited\n_*_cleared\nbooleans"]
-                  GD["grid.data\nDataFrame\ndisplay model\nfilled by _apply_inherited_values"]
+                  SC["Filldown flag cols\n_*_filled\n_*_cleared\nbooleans"]
+                  GD["grid.data\nDataFrame\ndisplay model\nfilled by _apply_filldown"]
               end
               subgraph Controller["Controller Layer"]
                   OM["_on_move\nAlt+Shift+Arrow\nswaps cols\nupdates _user_data\nincrements _move_generation"]
                   OC["_on_cell_change\ngrid.on_cell_change\nupdates _user_data\ndebounces 50ms thread"]
-                  AIV["_apply_inherited_values\nfill-down hierarchy\nmutates data copy"]
-                  WSJ["_write_shadow_json\nencodes shadow state\nto shift_widget.shadow_json DOM"]
+                  AIV["_apply_filldown\nfill-down hierarchy\nmutates data copy"]
+                  WSJ["_write_filldown_json\nencodes filldown state\nto shift_widget.filldown_json DOM"]
               end
               subgraph Sync["Traitlet Sync\nIPyReact bridge"]
                   T1["move traitlet\nJS sets right|ts\nPython observes"]
                   T2["updating traitlet\nre-entrancy guard\nprogrammatic writes"]
-                  T3["shadow_json traitlet\nDOM data-shadow attr\ntest inspection"]
+                  T3["filldown_json traitlet\nDOM data-filldown attr\ntest inspection"]
               end
           end
           subgraph CSV["Persistent Storage"]
-              F["tests/samples.csv\n18 user cols\n+ shadow cols at runtime"]
+              F["tests/samples.csv\n18 user cols\n+ filldown flag cols at runtime"]
           end
       
           V -- "setMove(direction|ts)" --> T1
@@ -534,17 +534,17 @@
           OM --> WSJ
           OC --> WSJ
           WSJ --> T3
-          T3 -- "data-shadow attr" --> V
+          T3 -- "data-filldown attr" --> V
           T2 -- "blocks OC during\nprogrammatic write" --> OC
           UD -- "copy for recompute" --> AIV
           OM -- "write explicit values" --> UD
           OC -- "write explicit values" --> UD
           F -- "pd.read_csv\non notebook load" --> UD
       ```
+  * ~~"shadow" has 2 uses, oops - renamed to filldown~~
   * should test-bdd include a notebook clean at the beginning?
   * why / rationale col, other cols use w words?
   * save, dated to /threads/raw/
-  * "shadow" has 2 uses, oops
   * some shell exceptions
   * doc local test config with jupyter_lab_config.py
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully
@@ -552,7 +552,7 @@
   * monitor to see if running out of empty rows, and add in batches of 10, due to delay
   * check for / use more built-in or library step definitions
   * factor out shared bdd test step definitions like store_focused_col_row()
-  * speed up delete tests with poll for the shadow_json to update (same pattern as `check_row_inherits_value`) rather than sleeping a fixed amount
+  * speed up delete tests with poll for the filldown_json to update (same pattern as `check_row_inherits_value`) rather than sleeping a fixed amount
   * improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
     * AST-based checking would catch:

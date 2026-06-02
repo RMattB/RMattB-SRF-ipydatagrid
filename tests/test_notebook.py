@@ -16,7 +16,7 @@ def test_dataframe_loads(tb):
     """Verify sample data loads with expected user-facing columns.
 
     Checks that all expected columns are present as a subset — df also
-    contains internal shadow and cleared columns (_*_inherited, _*_cleared)
+    contains internal filldown flag and cleared columns (_*_filled, _*_cleared)
     which are hidden in the grid and not part of the user-facing schema.
     """
     columns = tb.value("list(df.columns)")
