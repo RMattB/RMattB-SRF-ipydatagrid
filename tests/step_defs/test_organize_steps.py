@@ -190,6 +190,49 @@ def check_grid_cell_is_focused(browser, active_grid_cell):
     )
 
 
+@then(parsers.parse("I should see the grid cell in row {row:d} is focused"))
+def check_grid_cell_in_row_is_focused(browser, active_grid_cell, row):
+    """Assert lumino's cursor is at the expected row after a row move.
+
+    After Alt+Shift+Up/Down, grid.select(dest_row, col) should place the
+    cursor at dest_row. Probes by opening F2 — if focus was lost the editor
+    won't open and the TimeoutException surfaces the bug. Verifies the editor
+    shows moving_row_value, confirming the cursor followed the moved row.
+    """
+    editor = None
+    for attempt in range(5):
+        ActionChains(browser).send_keys(Keys.F2).perform()
+        try:
+            editor = WebDriverWait(browser, 2).until(
+                EC.presence_of_element_located(
+                    (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+                )
+            )
+            break
+        except Exception:
+            time.sleep(0.4)
+    assert editor is not None, (
+        f"F2 did not open the grid cell editor at row {row} after 5 attempts — "
+        f"focus was lost after row move"
+    )
+    current_val = editor.get_attribute("value")
+    editor.send_keys(Keys.ESCAPE)
+    WebDriverWait(browser, 10).until(
+        EC.invisibility_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+    moving_val = active_grid_cell.get("moving_row_value")
+    if moving_val:
+        assert current_val == moving_val, (
+            f"Cursor focus check failed: expected row {row} to show "
+            f"'{moving_val}' but got '{current_val}' — "
+            f"lumino cursor did not follow the moved row"
+        )
+    # Account for lumino's cursor-down-on-escape drift.
+    active_grid_cell["row"] = row + 1
+
+
 @then("I should see the grid cell value is explicit")
 def check_grid_cell_is_explicit(browser, active_grid_cell):
     """Assert the filldown flag is False for the current grid cell.
@@ -401,3 +444,218 @@ def alt_shift_left(browser, active_grid_cell):
     # Allow Python round-trip + 400ms JS setTimeout focus restore.
     time.sleep(0.5)
     active_grid_cell["col"] -= 1
+
+
+def _read_cell_value_at_cursor(browser):
+    """Open the editor at the current lumino cursor position and return its value.
+
+    Uses F2 to open and Escape to close. Note: lumino moves the cursor down
+    one row on Escape-after-edit. Callers using active_grid_cell row tracking
+    must account for this (+1 row drift after each read).
+    """
+    ActionChains(browser).send_keys(Keys.F2).perform()
+    editor = WebDriverWait(browser, 10).until(
+        EC.presence_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+    val = editor.get_attribute("value")
+    editor.send_keys(Keys.ESCAPE)
+    WebDriverWait(browser, 10).until(
+        EC.invisibility_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+    return val
+
+
+def _navigate_to(browser, from_col, from_row, to_col, to_row):
+    """Navigate from (from_col, from_row) to (to_col, to_row) using arrow keys.
+
+    All values are 1-based. Moves row first, then column.
+    """
+    row_steps = to_row - from_row
+    if row_steps > 0:
+        for _ in range(row_steps):
+            ActionChains(browser).send_keys(Keys.ARROW_DOWN).perform()
+            time.sleep(0.05)
+    elif row_steps < 0:
+        for _ in range(abs(row_steps)):
+            ActionChains(browser).send_keys(Keys.ARROW_UP).perform()
+            time.sleep(0.05)
+    col_steps = to_col - from_col
+    if col_steps > 0:
+        for _ in range(col_steps):
+            ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
+            time.sleep(0.05)
+    elif col_steps < 0:
+        for _ in range(abs(col_steps)):
+            ActionChains(browser).send_keys(Keys.ARROW_LEFT).perform()
+            time.sleep(0.05)
+
+
+@when("I press Alt+Shift+Up to move row up")
+def alt_shift_up(browser, active_grid_cell):
+    """Capture category values of the focused row and destination row, then press Alt+Shift+Up.
+
+    Clicks col 1 of each row directly to read values and establish selections,
+    avoiding arrow-key navigation state from prior steps or tests.
+    """
+    col = active_grid_cell["col"]
+    row = active_grid_cell["row"]
+
+    # Reset grid scroll to top-left so pixel-based clicks land on the correct rows.
+    # Ctrl+Up scrolls lumino to the first row without losing focus.
+    _click_grid_cell(browser, 1, 1)
+    time.sleep(0.1)
+    (
+        ActionChains(browser)
+        .key_down(Keys.CONTROL)
+        .send_keys(Keys.ARROW_UP)
+        .key_up(Keys.CONTROL)
+        .perform()
+    )
+    time.sleep(0.1)
+
+    # Read category value of current row.
+    _click_grid_cell(browser, 1, row)
+    time.sleep(0.15)
+    active_grid_cell["moving_row_value"] = _read_cell_value_at_cursor(browser)
+
+    # Read category value of destination row (row - 1).
+    _click_grid_cell(browser, 1, row - 1)
+    time.sleep(0.15)
+    active_grid_cell["displaced_row_value"] = _read_cell_value_at_cursor(browser)
+
+    # Click source row and send Alt+Shift+Up via JS dispatchEvent.
+    _click_grid_cell(browser, col, row)
+    time.sleep(0.2)
+    browser.execute_script("""
+        const vp = document.querySelector(".lm-DataGrid-viewport");
+        if (vp) {
+            vp.focus();
+            vp.dispatchEvent(new KeyboardEvent('keydown', {
+                key: 'ArrowUp', code: 'ArrowUp',
+                altKey: true, shiftKey: true,
+                bubbles: true, cancelable: true
+            }));
+        }
+    """)
+    # Allow all set_cell_value_by_index + grid.select() WebSocket round-trips to complete.
+    time.sleep(2.0)
+    browser.execute_script(
+        "const vp = document.querySelector('.lm-DataGrid-viewport'); if (vp) vp.focus();"
+    )
+    time.sleep(0.5)
+    active_grid_cell["row"] -= 1
+    active_grid_cell["col"] = col
+
+
+@when("I press Alt+Shift+Down to move row down")
+def alt_shift_down(browser, active_grid_cell):
+    """Capture category values of the focused row and destination row, then press Alt+Shift+Down.
+
+    Mirrors alt_shift_up — see its docstring.
+    """
+    col = active_grid_cell["col"]
+    row = active_grid_cell["row"]
+
+    # Reset grid scroll to top-left so pixel-based clicks land on the correct rows.
+    _click_grid_cell(browser, 1, 1)
+    time.sleep(0.1)
+    (
+        ActionChains(browser)
+        .key_down(Keys.CONTROL)
+        .send_keys(Keys.ARROW_UP)
+        .key_up(Keys.CONTROL)
+        .perform()
+    )
+    time.sleep(0.1)
+
+    # Read category value of current row.
+    _click_grid_cell(browser, 1, row)
+    time.sleep(0.15)
+    active_grid_cell["moving_row_value"] = _read_cell_value_at_cursor(browser)
+
+    # Read category value of destination row (row + 1).
+    _click_grid_cell(browser, 1, row + 1)
+    time.sleep(0.15)
+    active_grid_cell["displaced_row_value"] = _read_cell_value_at_cursor(browser)
+
+    # Click back to original col/row to establish fresh lumino selection.
+    _click_grid_cell(browser, col, row)
+    time.sleep(0.2)
+    # Send Alt+Shift+Down via JS dispatchEvent to bypass JupyterLab interception.
+    browser.execute_script("""
+        const vp = document.querySelector(".lm-DataGrid-viewport");
+        if (vp) {
+            vp.focus();
+            vp.dispatchEvent(new KeyboardEvent('keydown', {
+                key: 'ArrowDown', code: 'ArrowDown',
+                altKey: true, shiftKey: true,
+                bubbles: true, cancelable: true
+            }));
+        }
+    """)
+    # Allow all set_cell_value_by_index + grid.select() WebSocket round-trips to complete.
+    time.sleep(2.0)
+    browser.execute_script(
+        "const vp = document.querySelector('.lm-DataGrid-viewport'); if (vp) vp.focus();"
+    )
+    time.sleep(0.5)
+    active_grid_cell["row"] += 1
+    active_grid_cell["col"] = col
+
+
+def _go_to_row(browser, active_grid_cell, dest_row):
+    """Navigate to col 1 of dest_row using absolute positioning.
+
+    Uses Ctrl+Left then Ctrl+Up to reach col 1 row 1 as a known anchor,
+    then arrows down to dest_row. Immune to cursor drift from prior reads.
+    """
+    # Jump to col 1 (Ctrl+Left = jump to first col in lumino).
+    (
+        ActionChains(browser)
+        .key_down(Keys.CONTROL)
+        .send_keys(Keys.ARROW_LEFT)
+        .key_up(Keys.CONTROL)
+        .perform()
+    )
+    time.sleep(0.05)
+    # Jump to row 1 (Ctrl+Up = jump to first row in lumino).
+    (
+        ActionChains(browser)
+        .key_down(Keys.CONTROL)
+        .send_keys(Keys.ARROW_UP)
+        .key_up(Keys.CONTROL)
+        .perform()
+    )
+    time.sleep(0.1)
+    # Arrow down to dest_row (dest_row - 1 steps from row 1).
+    for _ in range(dest_row - 1):
+        ActionChains(browser).send_keys(Keys.ARROW_DOWN).perform()
+        time.sleep(0.05)
+    active_grid_cell["col"] = 1
+    active_grid_cell["row"] = dest_row
+
+
+@then(parsers.parse("the row should be at position {pos:d}"))
+def check_row_at_position(browser, active_grid_cell, pos):
+    """Assert the moved row's category value now appears at grid row `pos` (1-based)."""
+    _go_to_row(browser, active_grid_cell, pos)
+    actual = _read_cell_value_at_cursor(browser)
+    expected = active_grid_cell["moving_row_value"]
+    assert actual == expected, (
+        f"Expected moved row value '{expected}' at position {pos}, got '{actual}'"
+    )
+
+
+@then(parsers.parse("the previous row {prev_pos:d} should be at position {new_pos:d}"))
+def check_displaced_row_at_position(browser, active_grid_cell, prev_pos, new_pos):
+    """Assert the displaced row's category value now appears at grid row `new_pos` (1-based)."""
+    _go_to_row(browser, active_grid_cell, new_pos)
+    actual = _read_cell_value_at_cursor(browser)
+    expected = active_grid_cell["displaced_row_value"]
+    assert actual == expected, (
+        f"Expected displaced row value '{expected}' at position {new_pos}, got '{actual}'"
+    )

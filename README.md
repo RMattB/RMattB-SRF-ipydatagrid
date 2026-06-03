@@ -332,17 +332,31 @@
             * ~~Debounced 50ms timer coalesces rapid `on_cell_change` calls (e.g. multi-cell Delete) into one recomputation~~
             * ~~`set_cell_value_by_index` in `_on_move` guarded with `shift_widget.updating = True` to prevent spurious `on_cell_change` from programmatic writes~~
   #### Scenario: As a business owner, I want to reorder a single row
-    * Given I focus on a grid cell in a row
-    * When I use keyboard to move row up
+    * Given I am focused on col 1 in row 2
+    * When I press Shift+Alt+Up to move row up
     * Then the row should move up one position
-    * When I use keyboard to move row down
+    * When I press Shift+Alt+Down to move row down
     * Then the row should move down one position
-    * https://github.com/jupyter-widgets/ipydatagrid/blob/main/examples/CellEditing.ipynb "A cell's value can also be changed programmatically by using the DataGrid methods set_cell_value and set_cell_value_by_index"
   * Tasks
-    * handle focus in first col
-    * handle focus any any col
-    * handle reaching top limit
-    * handle reaching bottom limit
+    * ~~handle focus in first col~~
+    * ~~handle focus any any col~~
+    * ~~handle reaching top limit~~
+    * ~~handle reaching bottom limit~~
+    * ~~preserve/restore focus after move~~
+### Feature: Usability
+  #### Scenario: As a business owner, I want to see when any grid cell value in the row was last modified
+    * Given I am focused on col 1 in row 2
+    * When I enter a grid cell value of "test-mod02" for "category"
+    * Then I should see a grid cell value of "test-mod02" for "category"
+    * And I should see a time and date within 1 minute ago in "modified"
+  * Tasks
+    * add modified col to test data, last col
+    * make read only for user
+    * when any cell is edited, update it's row's modifed col
+  #### Scenario: As a business owner, I want faster copy & paste
+  #### Scenario: As a business owner, I want to undo my last changes
+  #### Scenario: As a business owner, I want to move explicit category from any grid cell in the row
+  #### Scenario: As a business owner, I want enhanced ui for custom notes grid cells
   #### Scenario: As a business owner, I want to reorder multiple rows
     * Given I focus on a grid cell in a row
     * When I shift select a grid cell above or below
@@ -356,11 +370,6 @@
     * handle focus any any col
     * handle reaching top limit
     * handle reaching bottom limit
-### Feature: Usability
-  #### Scenario: As a business owner, I want faster copy & paste
-  #### Scenario: As a business owner, I want to undo my last changes
-  #### Scenario: As a business owner, I want to move explicit category from any cell in the row
-  #### Scenario: As a business owner, I want enhanced ui for custom notes grid cells
 ### Feature: Visualize
 ### Feature: Schedule
 ### Feature: Work Offline
@@ -554,6 +563,7 @@
     * ~~where - future location integration - see ### Feature: Location~~
   * save, dated to /threads/raw/
   * some shell exceptions
+  * "lumino moves the cursor down one row on Escape-after-edit" - CND
   * doc local test config with jupyter_lab_config.py
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * doc stack layers' key capture with a table of layers vs keys

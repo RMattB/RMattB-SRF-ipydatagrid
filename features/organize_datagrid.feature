@@ -45,3 +45,15 @@ Feature: Organize data in grid
     # filldown-filled display.
     Then I should see row 6 inherits "test-cat05" for "category"
     Then I should see row 7 inherits "test-cat05" for "category"
+
+  Scenario: Reorder a single row
+    Given I am focused on col 1 in row 2
+    When I press Alt+Shift+Up to move row up
+    Then the row should be at position 1
+    Then I should see the grid cell in row 1 is focused
+    And the previous row 1 should be at position 2
+    Given I am focused on col 1 in row 1
+    When I press Alt+Shift+Down to move row down
+    Then the row should be at position 2
+    Then I should see the grid cell in row 2 is focused
+    And the previous row 1 should be at position 1
