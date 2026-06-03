@@ -40,6 +40,7 @@ def test_dataframe_loads(tb):
         "notes 2 value",
         "notes 3 label",
         "notes 3 value",
+        "modified",
     ]
     assert all(col in columns for col in expected), (
         f"Missing columns: {[c for c in expected if c not in columns]}"

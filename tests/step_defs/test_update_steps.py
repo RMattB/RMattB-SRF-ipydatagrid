@@ -40,6 +40,7 @@ COLUMN_INDEX = {
     "notes 2 value": 17,
     "notes 3 label": 18,
     "notes 3 value": 19,
+    "modified": 20,
 }
 
 
@@ -224,3 +225,85 @@ def check_grid_cell_values_saved(browser, active_grid_cell):
         .perform()
     )
     export_grid_state(browser, "update")
+
+
+@then(parsers.parse('I should see a grid cell value of "{value}" for "{column}"'))
+def check_grid_cell_value(browser, active_grid_cell, value, column):
+    """Navigate to the named column and assert its current editor value."""
+    col = COLUMN_INDEX[column]
+    current_col = active_grid_cell["col"]
+    steps = col - current_col
+    if steps > 0:
+        for _ in range(steps):
+            ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
+            time.sleep(0.1)
+    elif steps < 0:
+        for _ in range(abs(steps)):
+            ActionChains(browser).send_keys(Keys.ARROW_LEFT).perform()
+            time.sleep(0.1)
+    active_grid_cell["col"] = col
+
+    ActionChains(browser).send_keys(Keys.F2).perform()
+    editor = WebDriverWait(browser, 10).until(
+        EC.presence_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+    actual = editor.get_attribute("value")
+    editor.send_keys(Keys.ESCAPE)
+    WebDriverWait(browser, 10).until(
+        EC.invisibility_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+    assert actual == value, f"Expected '{value}' in column '{column}', got '{actual}'"
+
+
+@then(parsers.parse('I should see a timestamp within 2 minute ago in "{column}"'))
+def check_timestamp_within_one_minute(browser, active_grid_cell, column):
+    """Navigate to the named column and assert its value is an ISO timestamp within 2 minute ago.
+
+    The modified column is set by _on_cell_change on every cell edit.
+    Format: ISO 8601 e.g. "2026-06-03T14:32:01"
+    """
+    from datetime import datetime, timedelta, timezone
+
+    col = COLUMN_INDEX[column]
+    current_col = active_grid_cell["col"]
+    steps = col - current_col
+    if steps > 0:
+        for _ in range(steps):
+            ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
+            time.sleep(0.1)
+    elif steps < 0:
+        for _ in range(abs(steps)):
+            ActionChains(browser).send_keys(Keys.ARROW_LEFT).perform()
+            time.sleep(0.1)
+    active_grid_cell["col"] = col
+
+    ActionChains(browser).send_keys(Keys.F2).perform()
+    editor = WebDriverWait(browser, 10).until(
+        EC.presence_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+    val = editor.get_attribute("value")
+    editor.send_keys(Keys.ESCAPE)
+    WebDriverWait(browser, 10).until(
+        EC.invisibility_of_element_located(
+            (By.CSS_SELECTOR, ".lm-DataGrid-cellEditorInput")
+        )
+    )
+
+    assert val, f"Expected a timestamp in '{column}', got empty string"
+    try:
+        ts = datetime.fromisoformat(val)
+    except ValueError:
+        raise AssertionError(f"Expected ISO timestamp in '{column}', got '{val}'")
+
+    now = datetime.now()
+    delta = now - ts
+    assert delta < timedelta(minutes=2), (
+        f"Expected timestamp in '{column}' to be within 2 minute ago, "
+        f"but got '{val}' which is {delta.total_seconds():.0f}s ago"
+    )

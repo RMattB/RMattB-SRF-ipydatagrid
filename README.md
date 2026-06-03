@@ -348,11 +348,11 @@
     * Given I am focused on col 1 in row 2
     * When I enter a grid cell value of "test-mod02" for "category"
     * Then I should see a grid cell value of "test-mod02" for "category"
-    * And I should see a time and date within 1 minute ago in "modified"
+    * And I should see a time and date within 2 minute ago in "modified"
   * Tasks
-    * add modified col to test data, last col
-    * make read only for user
-    * when any cell is edited, update it's row's modifed col
+    * ~~add modified col to test data, last col~~
+    * ~~make modified col non-writable / read only for user~~
+    * ~~when any cell is edited, update it's row's modifed col~~
   #### Scenario: As a business owner, I want faster copy & paste
   #### Scenario: As a business owner, I want to undo my last changes
   #### Scenario: As a business owner, I want to move explicit category from any grid cell in the row

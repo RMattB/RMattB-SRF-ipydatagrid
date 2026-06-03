@@ -137,6 +137,10 @@ def check_all_row_grid_cell_values_are_empty(browser, row):
     """
 
     for column in COLUMN_INDEX:
+        if column == "modified":
+            ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
+            time.sleep(0.1)
+            continue
         # Open editor with F2 (no click needed - already on correct cell)
         ActionChains(browser).send_keys(Keys.F2).perform()
         editor = WebDriverWait(browser, 10).until(

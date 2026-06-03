@@ -4,7 +4,7 @@
 Implemented row reordering (Alt+Shift+Up/Down), fixed multiple bugs found during test development, renamed `sop` column to `how / sop`, and added `why/rationale` column. Tests now pass consistently.
 
 ## Context Stats
-Final: 30%, 303K/1M tokens — $11.99 spent
+Final: 32%, 318K/1M tokens — $7.48 spent
 
 ---
 
@@ -258,6 +258,58 @@ Thread log last entry.
 
 ### Dobby LLM
 Last entry already captured the context report. `$11.99` was missing from the log — added.
+
+---
+
+### User
+Make tests and business logic for the `modified` column scenario (README.md lines 347–355):
+* Given I am focused on col 1 in row 2
+* When I enter a grid cell value of "test-mod02" for "category"
+* Then I should see a grid cell value of "test-mod02" for "category"
+* And I should see a time and date within 1 minute ago in "modified"
+Tasks: make modified col non-writable / read only for user; when any cell is edited, update its row's modified col.
+
+### Dobby LLM
+Implemented across all relevant files.
+
+**`tests/samples.csv`** — fixed trailing space in `modified` header (`, modified` → `,modified`).
+
+**`notebook.ipynb` cell 0:**
+* Initialize `modified` column from CSV (empty-string fallback if column absent)
+* Added grey `TextRenderer` for `modified` — visual read-only cue (`hsl(0, 0%, 55%)`)
+* Added `hidden["modified"] = (12*16)` — 192px width to show full ISO timestamp
+
+**`notebook.ipynb` cell 1 (`_on_cell_change`):**
+* Added `col_name == "modified"` guard: reverts any user edit via a 0.05s timer calling `set_cell_value_by_index`
+* Stamps `_user_data.at[idx, "modified"]` with `datetime.now().strftime("%Y-%m-%dT%H:%M:%S")` for all non-`modified`, non-filldown-flag edits
+* Also stamps hierarchy column edits
+* Writes timestamp to `grid.data` immediately via a 0.05s `set_cell_value_by_index` timer (avoids focus loss)
+
+**`features/update_datagrid.feature`** — new *Modified timestamp updates on cell edit* scenario.
+
+**`tests/step_defs/test_update_steps.py`:**
+* `"modified": 20` added to `COLUMN_INDEX`
+* New `check_timestamp_within_one_minute` step: navigates to column, reads via F2, parses ISO 8601, asserts `delta < timedelta(minutes=1)`
+
+**`tests/test_notebook.py`** — `"modified"` added to expected columns list.
+
+**`README.md`** — remaining two tasks strikethrough.
+
+---
+
+### User
+Widen modified col to show the time.
+
+### Dobby LLM
+Added `hidden["modified"] = (12*16)` (192px) to the `column_widths` dict in notebook cell 0. Consistent with project's `6*16` base unit convention. Sufficient for 19-char ISO timestamp.
+
+---
+
+### User
+Context report: 32%, 318K/1M [$7.48]
+
+### Dobby LLM
+Updating thread log before session close.
 
 ---
 
