@@ -353,6 +353,20 @@
     * ~~add modified col to test data, last col~~
     * ~~make modified col non-writable / read only for user~~
     * ~~when any cell is edited, update it's row's modifed col~~
+  #### Scenario: As a business owner, I want indications of related columns
+    * ~~Skipping BDD tests for static styling~~
+  * Tasks
+    * ~~category: font size 115% of default~~
+    * ~~subcategory: font size 110% of default~~
+    * ~~sub-subcategory: font size 105% of default~~
+    * ~~category, subcategory, sub-subcategory: very light grey background~~
+    * ~~category, subcategory, sub-subcategory: increase col widths to show name~~
+    * ~~item or task: increase col width to show name~~
+    * ~~item or task: very light yellow background~~
+    * ~~each, qty, ext: decrease col width 50% of default~~
+    * ~~each, qty, ext: very light blue background~~
+    * ~~urgency, importance: very light green background~~
+    * ~~modified: very light grey background~~
   #### Scenario: As a business owner, I want faster copy & paste
   #### Scenario: As a business owner, I want to undo my last changes
   #### Scenario: As a business owner, I want to move explicit category from any grid cell in the row
@@ -370,6 +384,7 @@
     * handle focus any any col
     * handle reaching top limit
     * handle reaching bottom limit
+  #### Scenario: As a business owner, I want to collapse & expand multiple rows
 ### Feature: Visualize
 ### Feature: Schedule
 ### Feature: Work Offline
