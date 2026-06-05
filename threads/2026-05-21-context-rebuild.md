@@ -323,7 +323,7 @@ make lint          # Run all linters
 6. Work Offline, Visualize, Schedule - future
 
 ### Agent Guidelines Reference
-See `>~/.claude/agents.md` directly. Do not copy into this file.
+See `~/.claude/agents.md` directly. Do not copy into this file.
 
 ## Files Modified This Session
 * `notebook.ipynb` - removed nbcelltests `"tests"` metadata

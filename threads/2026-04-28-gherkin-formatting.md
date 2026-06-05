@@ -361,7 +361,7 @@ Today's session covered four main areas:
 * Version management: Test-first approach with pinned requirements, quarterly reviews
 
 ## References
-  * agents.md guidelines: >~/.claude/agents.md
+  * agents.md guidelines: ~/.claude/agents.md
   * Gherkin syntax: https://cucumber.io/docs/gherkin/reference/
   * Behavioral TDD best practices
   * WCAG accessibility guidelines for rem vs px

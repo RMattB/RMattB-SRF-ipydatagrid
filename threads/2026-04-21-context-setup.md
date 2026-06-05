@@ -21,17 +21,17 @@ what md files are providing context system-wide
 Explained that I can only see project files and don't have visibility into system-wide context files outside the project directory.
 
 ### User
-is claude using >~/.claude/claude.md
+is claude using ~/.claude/claude.md
 
 ### Claude LLM
 Noted that I cannot directly see files outside the project directory, but they may be loaded as context by the Claude application.
 
 ### User
-please use >~/.claude/claude.md
+please use ~/.claude/claude.md
 
 ### Claude LLM
-Used terminal to read `>~/.claude/claude.md` which contained `@AGENTS.md` reference.
-Discovered the actual file is `>~/.claude/agents.md` (lowercase).
+Used terminal to read `~/.claude/claude.md` which contained `@AGENTS.md` reference.
+Discovered the actual file is `~/.claude/agents.md` (lowercase).
 Read the agents.md file which contains guidelines for:
   * Identity: Refer to self as "Claude LLM" in first person
   * Thread memory: Save project threads with datestamps, backup changed context files

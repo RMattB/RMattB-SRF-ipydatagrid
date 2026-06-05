@@ -254,4 +254,4 @@ Session date: 2026-04-29
 
 ## References
   * Previous thread: `datagrid-react/threads/2026-04-28-gherkin-formatting.md`
-  * agents.md guidelines: >~/.claude/agents.md
+  * agents.md guidelines: ~/.claude/agents.md

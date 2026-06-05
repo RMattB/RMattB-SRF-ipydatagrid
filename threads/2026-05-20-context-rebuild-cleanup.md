@@ -45,7 +45,7 @@ Read memory/MEMORY.md. Noted differences from prior version:
 see updated Agent Guidelines section
 
 ### Dobby LLM
-Read >~/.claude/agents.md via terminal. Key updates found:
+Read ~/.claude/agents.md via terminal. Key updates found:
 * Identity: refer to self in third person as "Dobby LLM" (not "Claude LLM")
 * Thread logs: verbatim, complete, daily, silently updated after each exchange
 * Tone: easy on exclamation points, witty puns marked as intended
@@ -56,11 +56,11 @@ Read >~/.claude/agents.md via terminal. Key updates found:
 ---
 
 ### User
-update Agent Guidelines section to explicitly not copy from >~/.claude/agents.md to memory/MEMORY.md
+update Agent Guidelines section to explicitly not copy from ~/.claude/agents.md to memory/MEMORY.md
 
 ### Dobby LLM
 Edited memory/MEMORY.md Agent Guidelines section to add:
-"Do not copy contents of `>~/.claude/agents.md` into this file. Read it directly when needed."
+"Do not copy contents of `~/.claude/agents.md` into this file. Read it directly when needed."
 
 ---
 
@@ -70,7 +70,7 @@ what version of ipyreact is installed, and where?
 ### Dobby LLM
 Ran `.venv/bin/pip show ipyreact`. Result:
 * Version: 0.5.0
-* Location: >~/react/datagrid-react/.venv/lib/python3.10/site-packages
+* Location: ~/react/datagrid-react/.venv/lib/python3.10/site-packages
 
 ---
 
@@ -187,7 +187,7 @@ what version of nbcelltests is installed, and where?
 ### Dobby LLM
 Ran `.venv/bin/pip show nbcelltests`. Result:
 * Version: 0.3.2
-* Location: >~/react/datagrid-react/.venv/lib/python3.10/site-packages
+* Location: ~/react/datagrid-react/.venv/lib/python3.10/site-packages
 
 ---
 
@@ -264,7 +264,7 @@ Created this file: threads/2026-05-20-context-rebuild-cleanup.md
 * threads/2026-05-20-context-rebuild-cleanup.md - created (this file)
 
 ## Key Decisions
-* Agent name is Dobby LLM (per >~/.claude/agents.md)
+* Agent name is Dobby LLM (per ~/.claude/agents.md)
 * memory/MEMORY.md deleted - was stale, not automatically maintained
 * nbcelltests replaced with testbook 0.4.2 - tests now in tests/test_notebook.py, not notebook metadata
 * React 18 is pinned to ^18.2.0 via JupyterLab staging resolutions

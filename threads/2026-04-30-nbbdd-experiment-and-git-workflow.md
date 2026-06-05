@@ -237,7 +237,7 @@ Added to Makefile:
 Workflow: `make install-nbbdd` → `make test-bdd` → `behave`
 
 ### User
-Generating behavioral test skeleton... python: can't open file '>~/react/datagrid-react/generate_features.py': [Errno 2] No such file or directory
+Generating behavioral test skeleton... python: can't open file '~/react/datagrid-react/generate_features.py': [Errno 2] No such file or directory
 
 ### Claude LLM
 Fixed Makefile - nbbdd scripts expect to be run from within nbbdd directory. Changed to:
@@ -304,7 +304,7 @@ No, Jupyter server not needed. `make test-bdd` only processes notebook.ipynb as 
 For nbbdd processing and behave tests, server doesn't need to be running.
 
 ### User
-cd nbbdd && behave ConfigError: No steps directory in '>~/react/datagrid-react/nbbdd/features'
+cd nbbdd && behave ConfigError: No steps directory in '~/react/datagrid-react/nbbdd/features'
 
 ### Claude LLM
 Behave expects specific directory structure. Issues found:
@@ -401,8 +401,8 @@ User found another approach for behavioral testing. nbbdd solved wrong problem -
 * Percentage: 45%
 
 ## References
-* nbbdd: https://github.com/>[redacted]/nbbdd
+* nbbdd: https://github.com/[redacted]/nbbdd
 * behave: Python BDD framework
-* agents.md: >~/.claude/agents.md
+* agents.md: ~/.claude/agents.md
 
 **Last Updated:** 2026-04-30 22:12 CDT by Claude LLM

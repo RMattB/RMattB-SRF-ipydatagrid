@@ -1,7 +1,7 @@
 # Thread Log: 2026-06-04 — Column Styling, Persistence Discovery, Delete Fix
 
 ## Context Stats
-End of day: 7%, 72K/1M tokens — $28.91 session total.
+Final: 11%, 108K/1M tokens — $24.68 session total.
 
 ---
 
@@ -111,7 +111,7 @@ Inspected the user's saved demo file (`threads/2026-06-04 first demo - notebook.
 * Cell 0 output: `output_type: execute_result`, single widget-view reference (model_id only)
 * `metadata.widgets` key: absent
 
-Conclusion: **no grid data was captured** in that save — only a pointer to the (now-dead)
+Conclusion: no grid data was captured in that save — only a pointer to the (now-dead)
 widget comm. Edits are lost on kernel restart.
 
 Proposed persistence options:
@@ -134,8 +134,7 @@ Tasks block in `README.md`.
 repeat
 
 ### Dobby LLM
-Confirmed: all 11 styling tasks struck through in `README.md`. (No further action — user was
-asking Dobby LLM to repeat the summary, not to re-apply the edit.)
+Confirmed: all 11 styling tasks struck through in `README.md`. (No further action needed.)
 
 ---
 
@@ -143,7 +142,22 @@ asking Dobby LLM to repeat the summary, not to re-apply the edit.)
 end of day
 
 ### Dobby LLM
-Writing this thread log to `threads/2026-06-04-column-styling-persistence-discovery.md`.
+Wrote thread log. A separate thread was started for PII removal — see
+`gitignore-scripts/2026-06-04-pii-removal-git-filter-repo.md` for details.
+
+---
+
+### User
+PII scan of `threads/`, working tree redactions, and `git filter-repo` planning.
+
+### Dobby LLM
+Scanned `threads/` for PII, identified for redaction Tier 2 third-party emails and usernames in working tree
+files via `edit_file` and `sed -i`. Discussed `git filter-repo --replace-text` for rewriting
+git history; backup strategy (`cp -r`, bundle, remote); confirmed commit dates are preserved.
+User's `gitignore-scripts/clean-pii-keep-names--git-filter-repo.sh` already covers the
+machine hostname. A sanitized example version with placeholder values was created at
+`scripts/clean-pii-keep-names-example--git-filter-repo.sh` (tracked by git).
+Full details in `gitignore-scripts/2026-06-04-pii-removal-git-filter-repo.md` (git-ignored).
 
 ---
 

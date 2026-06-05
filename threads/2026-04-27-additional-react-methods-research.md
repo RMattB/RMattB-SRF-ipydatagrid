@@ -194,7 +194,7 @@ augmented
 - Released 137 versions
 - Academic paper published (JOSS 2024)
 - Part of broader ecosystem (Jupyter widgets 8+ use it)
-- Created by Trevor Manz (Harvard, Gehlenborg Lab)
+- Created by Trevor Manz ([institution redacted])
 
 ### Advantages Over IPyReact
 

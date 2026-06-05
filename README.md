@@ -1,5 +1,5 @@
 # Augmented Jupyter ipydatagrid with React
-  * Rendered: /nice-md-outline-renderer.html
+  * This markdown rendered: /nice-md-outline-renderer.html
 ## LLM Agent Instructions
   * Read ~/.claude/agents.md at thread start. Do not copy its contents here or to this project's /.claude/agents.md
 ## Goals
@@ -576,7 +576,7 @@
     * ~~when - see ### Feature: Schedule~~
     * ~~who - future user integration - see ### Feature: Assignment~~
     * ~~where - future location integration - see ### Feature: Location~~
-  * save, dated to /threads/raw/
+  * ~~save /threads/raw/, dated, without pii~~
   * some shell exceptions
   * "lumino moves the cursor down one row on Escape-after-edit" - CND
   * doc local test config with jupyter_lab_config.py

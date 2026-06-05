@@ -307,6 +307,6 @@ Creating thread log for 2026-05-01.
 - pytest-bdd: https://pytest-bdd.readthedocs.io/en/stable/
 - nbcelltests: https://github.com/jpmorganchase/nbcelltests
 - pytest-splinter: For browser testing integration
-- agents.md: >~/.claude/agents.md
+- agents.md: ~/.claude/agents.md
 
 **Last Updated:** 2026-05-01 14:26 CDT by Claude LLM
