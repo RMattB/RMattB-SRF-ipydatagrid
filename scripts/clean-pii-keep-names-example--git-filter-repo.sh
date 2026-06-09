@@ -1,4 +1,5 @@
 #!/bin/bash
+# Use the scan-pii skill (.agents/skills/scan-pii/SKILL.md) to identify PII before running.
 # --replace-text rewrites blob content only (file contents in every commit).
 # --message-callback rewrites commit messages, which --replace-text does not touch.
 # Both are needed to fully remove a pattern from history.
