@@ -28,7 +28,7 @@ def test_dataframe_loads(tb):
         "supplier",
         "each",
         "qty",
-        "ext",
+        "extended",
         "shipping",
         "urgency",
         "importance",

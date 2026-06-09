@@ -20,7 +20,7 @@
         * benefit - estimate - actual - return on investment - time saved - cost avoided - health improved
         * space - locations - geo - movement
         * delegating - assigning - work pull - skills
-        * progress tracking
+        * progress tracking - kanban
         * definition of done - verification - validation
         * following up - dependencies - next action - order - sequencing
 ## Benefits
@@ -93,7 +93,7 @@
     * And I should see "have" in the "supplier" column
     * And I should see "0" in the "each" column
     * And I should see "1" in the "qty" column
-    * And I should see "1" in the "ext" column
+    * And I should see "1" in the "extended" column
     * And I should see "none" in the "shipping" column
     * And I should see "-" in the "notes" column
     * And I should see "4" in the "urgency" column
@@ -113,7 +113,7 @@
     * And I enter a grid cell value of "test-edit03" for "supplier"
     * And I enter a grid cell value of "3" for "each"
     * And I enter a grid cell value of "3" for "qty"
-    * And I enter a grid cell value of "3" for "ext"
+    * And I enter a grid cell value of "3" for "extended"
     * And I enter a grid cell value of "test-edit03" for "shipping"
     * And I enter a grid cell value of "test-edit03" for "notes"
     * And I enter a grid cell value of "3" for "urgency"
@@ -367,6 +367,7 @@
     * ~~each, qty, ext: very light blue background~~
     * ~~urgency, importance: very light green background~~
     * ~~modified: very light grey background~~
+  #### Scenario: As a business owner, I want faster row move
   #### Scenario: As a business owner, I want faster copy & paste
   #### Scenario: As a business owner, I want to undo my last changes
   #### Scenario: As a business owner, I want to move explicit category from any grid cell in the row
@@ -577,6 +578,14 @@
     * ~~who - future user integration - see ### Feature: Assignment~~
     * ~~where - future location integration - see ### Feature: Location~~
   * ~~save /threads/raw/, dated, without pii~~
+  * ~~rename ext col to extended~~
+  * relatable demo sample-test content
+  * demo video
+  * prep for gitlab
+  * tag v0.1
+  * gitlab
+  * gitlab -> github directly?
+  * spike03 branch
   * some shell exceptions
   * "lumino moves the cursor down one row on Escape-after-edit" - CND
   * doc local test config with jupyter_lab_config.py

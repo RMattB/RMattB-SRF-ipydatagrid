@@ -28,7 +28,7 @@ COLUMN_INDEX = {
     "supplier": 5,
     "each": 6,
     "qty": 7,
-    "ext": 8,
+    "extended": 8,
     "shipping": 9,
     "urgency": 10,
     "importance": 11,

@@ -12,7 +12,7 @@ Feature: Update data in grid
     And I enter a grid cell value of "test-edit03" for "supplier"
     And I enter a grid cell value of "3" for "each"
     And I enter a grid cell value of "3" for "qty"
-    And I enter a grid cell value of "3" for "ext"
+    And I enter a grid cell value of "3" for "extended"
     And I enter a grid cell value of "test-edit03" for "shipping"
     And I enter a grid cell value of "3" for "urgency"
     And I enter a grid cell value of "3" for "importance"
