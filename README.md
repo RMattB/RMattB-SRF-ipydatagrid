@@ -414,6 +414,8 @@
   * js
   * coverage analysis
 ## Behavioral tests
+  * Note: on older hardware, the waits & sleeps in the tests may not wait long enough for operations to finish.  One help is to close all browser windows, so that Selenium's is the only one.
+  * Note: grid cell keyboard navigation uses nav_to_grid_cell() (JS viewport.focus() + Ctrl+Left/Up anchor + arrow keys) rather than pixel-based clicks, so tests are immune to column-width changes.  If F2 intermittently fails to open the editor, the likely cause is viewport focus being dropped by a concurrent grid.data reassignment or Escape-after-edit; nav_to_grid_cell() and the per-F2 viewport.focus() re-assert in the delete loop guard against this.
   * https://pytest-bdd.readthedocs.io/en/stable/
   * Setup
     * Install: `pip install pytest-bdd pytest-splinter`
@@ -439,7 +441,7 @@
       * row is NOT selected by any method despite correct coordinates
       * root cause unknown - selenium click events may not satisfy lumino's
         mousedown handler requirements for row header selection
-      * workaround: click first data cell in row, then Ctrl+Shift+Right to select full row
+      * workaround: keyboard-navigate to first data cell in row via nav_to_grid_cell(), then Ctrl+Shift+Right to select full row
       * when focusing on any cell in a row, the row header changes color.  there is no separate row header indication acknowledging full row selection.
     * value testing (ex: grid cell edit & copy)
     * selenium 4 basic features
@@ -579,6 +581,7 @@
     * ~~where - future location integration - see ### Feature: Location~~
   * ~~save /threads/raw/, dated, without pii~~
   * ~~rename ext col to extended~~
+  * ~~fix tests for col placement independence, support gherkin @ignore~~
   * relatable demo sample-test content
   * demo video
   * prep for gitlab
@@ -586,7 +589,9 @@
   * gitlab
   * gitlab -> github directly?
   * spike03 branch
+  * linger selenium cursor metadata visibly
   * some shell exceptions
+  * file zed bug for gherkin *.feature Toggle Line Comment
   * "lumino moves the cursor down one row on Escape-after-edit" - CND
   * doc local test config with jupyter_lab_config.py
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully

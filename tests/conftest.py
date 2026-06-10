@@ -1,8 +1,18 @@
 """Shared pytest fixtures for behavioral tests."""
 
 import os
+import time as _time
 
 import pytest
+
+
+def pytest_collection_modifyitems(items):
+    """Skip any test marked @ignore (via Gherkin tag or pytest.mark.ignore)."""
+    for item in items:
+        if item.get_closest_marker("ignore"):
+            item.add_marker(pytest.mark.skip(reason="marked @ignore"))
+
+
 from selenium.webdriver import Firefox
 from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
@@ -12,17 +22,6 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 JUPYTERLAB_URL = "http://localhost:8888/lab/workspaces/auto-t/tree/notebook.ipynb"
-
-# ipydatagrid grid cell dimensions (px)
-CELL_WIDTH = 96  # base_column_size=(6*16)
-CELL_HEIGHT = 20  # lumino default row height
-HEADER_HEIGHT = 20  # lumino default header height
-
-# Empirical offsets measured at 1920x800 window size (set_window_size).
-# lx of col 1 centre = 108, ly of row 1 centre = 36.
-# TODO: measure dynamically at test start to support any screen size.
-GRID_COL1_LX = 108
-GRID_ROW1_LY = 36
 
 # Directory for grid state snapshots — colocated with step defs for visibility.
 GRID_STATE_DIR = os.path.join(os.path.dirname(__file__), "step_defs")
@@ -232,23 +231,36 @@ def browser():
     driver.quit()
 
 
-# Note: GRID_COL1_LX and GRID_ROW1_LY are defined at module top.
-# lx of col 1 centre = 108 (measured: row_header + padding + CELL_WIDTH/2)
-# ly of row 1 centre = 36 (measured: HEADER_HEIGHT + CELL_HEIGHT/2 + padding)
+def nav_to_grid_cell(browser, col, row):
+    """Navigate to (col, row) using only keyboard — immune to column-width changes.
 
-
-def grid_cell_offset(canvas, col, row):
-    """Return (x, y) centre-relative offset for move_to_element_with_offset.
-
-    col and row are 1-based.
-    move_to_element_with_offset measures from the element centre, so we
-    subtract half the canvas dimensions to convert from top-left-relative.
-
-    Offsets GRID_COL1_LX and GRID_ROW1_LY are empirically measured at
-    1920x800 window size. See TODO above.
+    Focuses the viewport via JS (safe even when a notebook cell has focus after
+    Run All Cells), closes any open editor with Escape, then uses Ctrl+Left +
+    Ctrl+Up to jump to the top-left anchor (col 1, row 1), then arrows
+    right/down to the target. col and row are 1-based.
     """
-    tl_x = GRID_COL1_LX + CELL_WIDTH * (col - 1)
-    tl_y = GRID_ROW1_LY + CELL_HEIGHT * (row - 1)
-    cx = tl_x - canvas.size["width"] / 2
-    cy = tl_y - canvas.size["height"] / 2
-    return cx, cy
+    # Focus the viewport directly via JS so Escape goes to lumino, not JupyterLab.
+    browser.execute_script(
+        "const vp = document.querySelector('.lm-DataGrid-viewport'); if (vp) vp.focus();"
+    )
+    _time.sleep(0.05)
+    # Escape closes any open editor without blurring the viewport.
+    ActionChains(browser).send_keys(Keys.ESCAPE).perform()
+    _time.sleep(0.05)
+    # Jump to col 1, row 1 as a known anchor.
+    ActionChains(browser).key_down(Keys.CONTROL).send_keys(Keys.ARROW_LEFT).key_up(
+        Keys.CONTROL
+    ).perform()
+    _time.sleep(0.05)
+    ActionChains(browser).key_down(Keys.CONTROL).send_keys(Keys.ARROW_UP).key_up(
+        Keys.CONTROL
+    ).perform()
+    _time.sleep(0.1)
+    # Arrow right to target column.
+    for _ in range(col - 1):
+        ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
+        _time.sleep(0.04)
+    # Arrow down to target row.
+    for _ in range(row - 1):
+        ActionChains(browser).send_keys(Keys.ARROW_DOWN).perform()
+        _time.sleep(0.04)

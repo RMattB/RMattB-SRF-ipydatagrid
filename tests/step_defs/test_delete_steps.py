@@ -10,7 +10,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-from tests.conftest import export_grid_state, grid_cell_offset
+from tests.conftest import export_grid_state, nav_to_grid_cell
 from tests.step_defs.test_update_steps import COLUMN_INDEX, _open_grid_cell_editor
 
 # Load all scenarios from the feature file
@@ -25,21 +25,11 @@ def target_grid_cell():
 
 @given(parsers.parse('I focus on the "{column}" grid cell in row {row:d}'))
 def click_to_focus_grid_cell(browser, target_grid_cell, column, row):
-    """Single-click the canvas to focus the specified grid cell."""
+    """Focus the specified grid cell using keyboard navigation."""
     col = COLUMN_INDEX[column]
     target_grid_cell["col"] = col
     target_grid_cell["row"] = row
-
-    viewport = browser.find_element(By.CSS_SELECTOR, ".lm-DataGrid-viewport")
-    x, y = grid_cell_offset(viewport, col, row)
-    (
-        ActionChains(browser)
-        .move_to_element_with_offset(viewport, x, y)
-        .pause(0.3)
-        .click()
-        .pause(0.3)
-        .perform()
-    )
+    nav_to_grid_cell(browser, col, row)
 
 
 @when("I use the keyboard to delete the grid cell contents")
@@ -53,8 +43,9 @@ def delete_grid_cell_contents(browser):
     viewport = browser.find_element(By.CSS_SELECTOR, ".lm-DataGrid-viewport")
     ActionChains(browser).move_to_element(viewport).send_keys(Keys.DELETE).perform()
     # Wait for _on_cell_change background thread to recompute inheritance
-    # and send grid.data = data to the browser.
-    time.sleep(1.5)
+    # and send grid.data = data to the browser, then for the ShiftCellWidget
+    # filldown_json useEffect to call viewport.focus().
+    time.sleep(3.0)
     # Scroll grid back to col 1 - Ctrl+Left jumps to col 0 and scrolls there
     (
         ActionChains(browser)
@@ -102,20 +93,9 @@ def select_row(browser, target_grid_cell, row):
 
     # Row header click does not select the row despite correct coordinates.
     # See README.md canvas testing options for investigation notes.
-    # Workaround: click first data cell in row, then Ctrl+Shift+Right.
-    viewport = browser.find_element(By.CSS_SELECTOR, ".lm-DataGrid-viewport")
-    x, y = grid_cell_offset(viewport, 1, row)
-    print(f"select_row: row={row} x={x:.1f} y={y:.1f} viewport_size={viewport.size}")
-    time.sleep(3)
-    (
-        ActionChains(browser)
-        .move_to_element_with_offset(viewport, x, y)
-        .pause(3)
-        .click()
-        .pause(3)
-        .perform()
-    )
-    time.sleep(3)
+    # Workaround: navigate to first data cell in row via keyboard, then Ctrl+Shift+Right.
+    nav_to_grid_cell(browser, 1, row)
+    time.sleep(0.2)
     (
         ActionChains(browser)
         .key_down(Keys.CONTROL)
@@ -141,7 +121,11 @@ def check_all_row_grid_cell_values_are_empty(browser, row):
             ActionChains(browser).send_keys(Keys.ARROW_RIGHT).perform()
             time.sleep(0.1)
             continue
-        # Open editor with F2 (no click needed - already on correct cell)
+        # Re-focus viewport before F2 — Escape-after-edit or grid.data reassignment
+        # can drop viewport focus mid-loop.
+        browser.execute_script(
+            "const vp = document.querySelector('.lm-DataGrid-viewport'); if (vp) vp.focus();"
+        )
         ActionChains(browser).send_keys(Keys.F2).perform()
         editor = WebDriverWait(browser, 10).until(
             EC.presence_of_element_located(

@@ -11,7 +11,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-from tests.conftest import export_grid_state, grid_cell_offset
+from tests.conftest import export_grid_state, nav_to_grid_cell
 
 # inaccurate: https://github.com/jupyter-widgets/ipydatagrid/blob/main/examples/CellEditing.ipynb
 # See actual tested keys in README.md ### Feature: Create
@@ -51,22 +51,12 @@ def active_grid_cell():
 
 
 def _click_grid_cell(browser, col, row):
-    """Click a grid cell to focus it using viewport-relative coordinates.
+    """Focus the grid cell at (col, row) using keyboard navigation.
 
-    Uses viewport element (not canvas) - canvas is wider than visible area so
-    Marionette clips its centre, giving wrong clientX coordinates.
-    viewport.width == visible grid width, giving correct centre.
+    Name retained for call-site compatibility. Uses nav_to_grid_cell so
+    focus is immune to variable column widths introduced in fa27eea.
     """
-    viewport = browser.find_element(By.CSS_SELECTOR, ".lm-DataGrid-viewport")
-    x, y = grid_cell_offset(viewport, col, row)
-    (
-        ActionChains(browser)
-        .move_to_element_with_offset(viewport, x, y)
-        .pause(0.3)
-        .click()
-        .pause(0.3)
-        .perform()
-    )
+    nav_to_grid_cell(browser, col, row)
 
 
 def _open_grid_cell_editor(browser, col, row, retries=3):

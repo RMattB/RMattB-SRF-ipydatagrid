@@ -3,13 +3,14 @@ Feature: Organize data in grid
   I want to organize data in the data grid
   So that I can categorize my farm data hierarchically
 
-  Scenario: Categorize an item hierarchically
+  Scenario: Categorize an existing grid cell value hierarchically
     Given I am focused on col 1 in row 1
     Then I should see the grid cell is focused
     When I use keyboard Alt+Shift+Right to move the value right
     Then I should see the grid cell is focused
     Then I should see a grid cell value of "example" for "subcategory"
 
+  Scenario: Categorize a new grid cell value hierarchically
     Given I am focused on col 1 in row 5
     Then I should see the grid cell is focused
     When I enter a grid cell value of "test-cat05" for "category"

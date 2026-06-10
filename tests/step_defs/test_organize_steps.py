@@ -18,7 +18,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
-from tests.conftest import export_grid_state, get_filldown_json
+from tests.conftest import export_grid_state, get_filldown_json, nav_to_grid_cell
 from tests.step_defs.test_update_steps import (
     COLUMN_INDEX,
     _click_grid_cell,
@@ -504,31 +504,20 @@ def alt_shift_up(browser, active_grid_cell):
     col = active_grid_cell["col"]
     row = active_grid_cell["row"]
 
-    # Reset grid scroll to top-left so pixel-based clicks land on the correct rows.
-    # Ctrl+Up scrolls lumino to the first row without losing focus.
-    _click_grid_cell(browser, 1, 1)
-    time.sleep(0.1)
-    (
-        ActionChains(browser)
-        .key_down(Keys.CONTROL)
-        .send_keys(Keys.ARROW_UP)
-        .key_up(Keys.CONTROL)
-        .perform()
-    )
-    time.sleep(0.1)
-
-    # Read category value of current row.
-    _click_grid_cell(browser, 1, row)
+    # Navigate to col 1, row 1 as anchor, then arrow to each target row to read values.
+    # nav_to_grid_cell resets to (1,1) via Ctrl+Left/Up then arrows to target.
+    nav_to_grid_cell(browser, 1, row)
     time.sleep(0.15)
     active_grid_cell["moving_row_value"] = _read_cell_value_at_cursor(browser)
 
     # Read category value of destination row (row - 1).
-    _click_grid_cell(browser, 1, row - 1)
+    # After _read_cell_value_at_cursor, lumino moves cursor down 1; re-anchor.
+    nav_to_grid_cell(browser, 1, row - 1)
     time.sleep(0.15)
     active_grid_cell["displaced_row_value"] = _read_cell_value_at_cursor(browser)
 
-    # Click source row and send Alt+Shift+Up via JS dispatchEvent.
-    _click_grid_cell(browser, col, row)
+    # Navigate to source row/col and send Alt+Shift+Up via JS dispatchEvent.
+    nav_to_grid_cell(browser, col, row)
     time.sleep(0.2)
     browser.execute_script("""
         const vp = document.querySelector(".lm-DataGrid-viewport");
@@ -560,30 +549,19 @@ def alt_shift_down(browser, active_grid_cell):
     col = active_grid_cell["col"]
     row = active_grid_cell["row"]
 
-    # Reset grid scroll to top-left so pixel-based clicks land on the correct rows.
-    _click_grid_cell(browser, 1, 1)
-    time.sleep(0.1)
-    (
-        ActionChains(browser)
-        .key_down(Keys.CONTROL)
-        .send_keys(Keys.ARROW_UP)
-        .key_up(Keys.CONTROL)
-        .perform()
-    )
-    time.sleep(0.1)
-
-    # Read category value of current row.
-    _click_grid_cell(browser, 1, row)
+    # Navigate to col 1, row 1 as anchor, then arrow to each target row to read values.
+    nav_to_grid_cell(browser, 1, row)
     time.sleep(0.15)
     active_grid_cell["moving_row_value"] = _read_cell_value_at_cursor(browser)
 
     # Read category value of destination row (row + 1).
-    _click_grid_cell(browser, 1, row + 1)
+    # After _read_cell_value_at_cursor, lumino moves cursor down 1; re-anchor.
+    nav_to_grid_cell(browser, 1, row + 1)
     time.sleep(0.15)
     active_grid_cell["displaced_row_value"] = _read_cell_value_at_cursor(browser)
 
-    # Click back to original col/row to establish fresh lumino selection.
-    _click_grid_cell(browser, col, row)
+    # Navigate back to original col/row to establish fresh lumino selection.
+    nav_to_grid_cell(browser, col, row)
     time.sleep(0.2)
     # Send Alt+Shift+Down via JS dispatchEvent to bypass JupyterLab interception.
     browser.execute_script("""
