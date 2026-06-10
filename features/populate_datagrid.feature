@@ -4,11 +4,11 @@ Feature: Populate data in grid
   So that I can add new farm data
 
   Scenario: Enter data in the first blank grid row
-    Given I am focused on col 1 in row 8
-    When I enter a grid cell value of "test-add08" for "category"
-    And I enter a grid cell value of "test-add08" for "subcategory"
-    And I enter a grid cell value of "test-add08" for "sub-subcategory"
-    And I enter a grid cell value of "test-add08" for "item or task"
-    And I enter a grid cell value of "test-add08" for "supplier"
+    Given I am focused on col 1 in row 9
+    When I enter a grid cell value of "test-add09" for "category"
+    And I enter a grid cell value of "test-add09" for "subcategory"
+    And I enter a grid cell value of "test-add09" for "sub-subcategory"
+    And I enter a grid cell value of "test-add09" for "item or task"
+    And I enter a grid cell value of "test-add09" for "supplier"
     And I save the notebook
     Then the grid cell values should be saved in the notebook

@@ -11,7 +11,18 @@ from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
 
 from tests.conftest import export_grid_state, nav_to_grid_cell
-from tests.step_defs.test_update_steps import COLUMN_INDEX, _open_grid_cell_editor
+from tests.step_defs.test_update_steps import (
+    COLUMN_INDEX,
+    _open_grid_cell_editor,
+    enter_grid_cell_value,
+)
+
+
+@then(parsers.parse('I enter a grid cell value of "{value}" for "{column}"'))
+def restore_grid_cell_value(browser, active_grid_cell, value, column):
+    """Restore a grid cell value after deletion (Then-keyword alias for enter_grid_cell_value)."""
+    enter_grid_cell_value(browser, active_grid_cell, value, column)
+
 
 # Load all scenarios from the feature file
 scenarios("../../features/delete_datagrid.feature")
@@ -23,12 +34,20 @@ def target_grid_cell():
     return {"row": None, "col": None}
 
 
+@pytest.fixture
+def active_grid_cell():
+    """Shared state dict for enter_grid_cell_value step (col/row/edits tracking)."""
+    return {"row": None, "col": None, "edits": {}}
+
+
 @given(parsers.parse('I focus on the "{column}" grid cell in row {row:d}'))
-def click_to_focus_grid_cell(browser, target_grid_cell, column, row):
+def click_to_focus_grid_cell(browser, target_grid_cell, active_grid_cell, column, row):
     """Focus the specified grid cell using keyboard navigation."""
     col = COLUMN_INDEX[column]
     target_grid_cell["col"] = col
     target_grid_cell["row"] = row
+    active_grid_cell["col"] = col
+    active_grid_cell["row"] = row
     nav_to_grid_cell(browser, col, row)
 
 

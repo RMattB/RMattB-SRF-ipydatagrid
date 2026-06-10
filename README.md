@@ -88,17 +88,16 @@
     * ~~save this as the default notebook ipynb file~~
   #### Scenario: As a business owner, I want to read data from a row
     * Given I can see row 2
-    * Then I should see "example" in the "category" column
-    * And I should see "cover fence berms with barrier" in the "item or task" column
-    * And I should see "have" in the "supplier" column
-    * And I should see "0" in the "each" column
+    * Then I should see "chicken meat" in the "category" column
+    * And I should see "flat brooder heater" in the "item or task" column
+    * And I should see "Strombergs" in the "supplier" column
+    * And I should see "50" in the "each" column
     * And I should see "1" in the "qty" column
-    * And I should see "1" in the "extended" column
-    * And I should see "none" in the "shipping" column
-    * And I should see "-" in the "notes" column
-    * And I should see "4" in the "urgency" column
-    * And I should see "4" in the "importance" column
-    * And I should see "new" in the "how/sop" column
+    * And I should see "50" in the "extended" column
+    * And I should see ">$150" in the "shipping" column
+    * And I should see "3" in the "urgency" column
+    * And I should see "2" in the "importance" column
+    * And I should see "chick care protocol" in the "how/sop" column
   * Tasks
     * ~~programatically import sample data from /tests/samples.csv~~
 ### Feature: Update
@@ -582,14 +581,16 @@
   * ~~save /threads/raw/, dated, without pii~~
   * ~~rename ext col to extended~~
   * ~~fix tests for col placement independence, support gherkin @ignore~~
-  * relatable demo sample-test content
-  * demo video
+  * ~~relatable demo sample-test content~~
+  * demo video (OBS Studio)
   * prep for gitlab
   * tag v0.1
   * gitlab
   * gitlab -> github directly?
+  * karpathy-inspired agents add
   * spike03 branch
   * linger selenium cursor metadata visibly
+  * move down incorrect focus
   * some shell exceptions
   * file zed bug for gherkin *.feature Toggle Line Comment
   * "lumino moves the cursor down one row on Escape-after-edit" - CND

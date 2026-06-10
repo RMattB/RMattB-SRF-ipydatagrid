@@ -8,14 +8,14 @@ Feature: Organize data in grid
     Then I should see the grid cell is focused
     When I use keyboard Alt+Shift+Right to move the value right
     Then I should see the grid cell is focused
-    Then I should see a grid cell value of "example" for "subcategory"
+    Then I should see a grid cell value of "duck meat" for "subcategory"
 
   Scenario: Categorize a new grid cell value hierarchically
-    Given I am focused on col 1 in row 5
+    Given I am focused on col 1 in row 10
     Then I should see the grid cell is focused
-    When I enter a grid cell value of "test-cat05" for "category"
+    When I enter a grid cell value of "test-cat10" for "category"
     Then I should see the grid cell is focused
-    Then I should see a grid cell value of "test-cat05" for "category"
+    Then I should see a grid cell value of "test-cat10" for "category"
     Then I should see the grid cell value is explicit
     When I use keyboard Alt+Shift+Right to move the value right
     Then I should see the grid cell is focused
@@ -24,28 +24,27 @@ Feature: Organize data in grid
     # _user_data explicit but left grid.data filldown flag columns stale, causing
     # _on_cell_changed to re-inherit over the moved value.
     When I trigger cell changed
-    Then I should see a grid cell value of "test-cat05" for "subcategory"
+    Then I should see a grid cell value of "test-cat10" for "subcategory"
     Then I should see the grid cell value is explicit
     When I use keyboard Alt+Shift+Right to move the value right
     Then I should see the grid cell is focused
     When I trigger cell changed
-    Then I should see a grid cell value of "test-cat05" for "sub-subcategory"
+    Then I should see a grid cell value of "test-cat10" for "sub-subcategory"
     Then I should see the grid cell value is explicit
     When I use keyboard Alt+Shift+Left to move the value left
     Then I should see the grid cell is focused
     When I trigger cell changed
-    Then I should see a grid cell value of "test-cat05" for "subcategory"
+    Then I should see a grid cell value of "test-cat10" for "subcategory"
     Then I should see the grid cell value is explicit
     When I use keyboard Alt+Shift+Left to move the value left
     Then I should see the grid cell is focused
     When I trigger cell changed
-    Then I should see a grid cell value of "test-cat05" for "category"
+    Then I should see a grid cell value of "test-cat10" for "category"
     Then I should see the grid cell value is explicit
-    # Verify adjacent rows inherit the new category value — regression guard
+    # Verify adjacent blank rows inherit the new category value — regression guard
     # for Chunk 6: edit a hierarchy grid cell, verify rows below update their
     # filldown-filled display.
-    Then I should see row 6 inherits "test-cat05" for "category"
-    Then I should see row 7 inherits "test-cat05" for "category"
+    Then I should see row 11 inherits "test-cat10" for "category"
 
   Scenario: Reorder a single row
     Given I am focused on col 1 in row 2

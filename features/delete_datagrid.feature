@@ -7,6 +7,8 @@ Feature: Delete data in grid
     Given I focus on the "category" grid cell in row 2
     When I use the keyboard to delete the grid cell contents
     Then the grid cell value should be empty
+    # Put the original value back for later tests
+    And I enter a grid cell value of "chicken meat" for "category"
 
   Scenario: Delete all grid cell values in a row
     Given I select row 3

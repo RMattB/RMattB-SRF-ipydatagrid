@@ -10,5 +10,5 @@ Feature: Read data from grid
 
   Scenario: Read data from a row
     Given I can see row 2
-    Then I should see "example" in the "category" column
-    And I should see "cover fence berms with barrier" in the "item or task" column
+    Then I should see "chicken meat" in the "category" column
+    And I should see "flat brooder heater" in the "item or task" column

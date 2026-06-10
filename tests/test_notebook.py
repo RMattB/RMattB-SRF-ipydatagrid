@@ -54,33 +54,33 @@ def test_dataframe_has_data(tb):
 
 
 @testbook(NOTEBOOK, execute=True)
-def test_row_2_category(tb):
-    """Verify row 2 category value matches sample data."""
-    assert tb.value("df.iloc[0]['category']") == "example"
+def test_row_1_category(tb):
+    """Verify row 1 category value matches sample data."""
+    assert tb.value("df.iloc[0]['category']") == "duck meat"
 
 
 @testbook(NOTEBOOK, execute=True)
-def test_row_2_item(tb):
-    """Verify row 2 item or task value matches sample data."""
-    assert tb.value("df.iloc[0]['item or task']") == "cover fence berms with barrier"
+def test_row_1_item(tb):
+    """Verify row 1 item or task value matches sample data."""
+    assert tb.value("df.iloc[0]['item or task']") == "hatching eggs"
 
 
 @testbook(NOTEBOOK, execute=True)
-def test_row_2_notes_1(tb):
-    """Verify row 2 notes 1 label and value."""
+def test_row_1_notes_1(tb):
+    """Verify row 1 notes 1 label and value."""
     assert tb.value("df.iloc[0]['notes 1 label']") == "sun"
     assert tb.value("df.iloc[0]['notes 1 value']") == "cloudy"
 
 
 @testbook(NOTEBOOK, execute=True)
-def test_row_2_notes_2(tb):
-    """Verify row 2 notes 2 label and value."""
-    assert tb.value("df.iloc[0]['notes 2 label']") == "temp"
-    assert tb.value("df.iloc[0]['notes 2 value']") == "cold"
+def test_row_1_notes_2(tb):
+    """Verify row 1 notes 2 label and value."""
+    assert tb.value("df.iloc[0]['notes 2 label']") == "temperature"
+    assert tb.value("df.iloc[0]['notes 2 value']") == "freezing (<=32)"
 
 
 @testbook(NOTEBOOK, execute=True)
-def test_row_2_notes_3(tb):
-    """Verify row 2 notes 3 label and value."""
+def test_row_1_notes_3(tb):
+    """Verify row 1 notes 3 label and value."""
     assert tb.value("df.iloc[0]['notes 3 label']") == "humidity"
     assert tb.value("df.iloc[0]['notes 3 value']") == "low"

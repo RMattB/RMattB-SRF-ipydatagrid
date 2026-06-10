@@ -1,11 +1,15 @@
 category,subcategory,sub-subcategory,item or task,supplier,each,qty,extended,shipping,urgency,importance,how/sop,why/rationale,notes 1 label,notes 1 value,notes 2 label,notes 2 value,notes 3 label,notes 3 value,modified
-example,example sc,example ssc,cover fence berms with barrier,have,0,1,1,none,4,4,new,because,sun,cloudy,temp,cold,humidity,low
-test a or3,test b or3,test c or3,test d or3,test e or3,3,3,3,test I or3,2,2,test l or3,test m or3,-,-,-,-,-,-
-test a or4,test b or4,test c or4,test d or4,test e or4,4,4,4,test I or4,2,2,test l or4,test m or4,-,-,-,-,-,-
-test a or5,test b or5,test c or5,test d or5,test e or5,5,5,5,test I or5,2,2,test l or5,test m or5,-,-,-,-,-,-
-test a or6,test b or6,test c or6,test d or6,test e or6,6,6,6,test I or6,2,2,test l or6,test m or6,-,-,-,-,-,-
-,,,test item 6,,,,,,,,,,,,,,,
-,,,test item 7,,,,,,,,,,,,,,,
+duck meat,seed,example or2,hatching eggs,McMurray,20,10,200,free is gone,4,1,incubator instructions,diversify flock,sun,cloudy,temperature,freezing (<=32),humidity,low,
+chicken meat,nursery,example or3,flat brooder heater,Strombergs,50,1,50,>$150,3,2,chick care protocol,lower fire risk,sun,partly cloudy,temperature,cold (33-49),humidity,medium,
+duck eggs,feed,example or4,oyster shells,AdvancedBiologicalConcepts,25,1,25,local,2,3,daily duck chores,provide calcium,sun,pre-rain,temperature,cool (50-64),humidity,high,
+chicken eggs,consumable supplies,,pine shavings,FarmAndFleet,8,2,16,local,1,4,daily chicken chores,clean eggs,sun,rain,temperature,mild (65-74),humidity,rain,
+sheep meat,processing,example or6,meat processing,Eickmans,130,10,1300,4hr round trip,2,4,card & letter key code,usda certified,sun,post-rain,temperature,warm (75-84),humidity,,
+veg+ csa,packaging,example or7,compostable clear boat tops,WorldCentric,2,100,200,>$75,3,3,per variety,visible colors,sun,sunny,temperature,hot (>=85),humidity,,
+seedlings,storage,example or8,greenhouse shelving,Menards,160,2,320,local,4,2,forkable shelving,scale seedlings,sun,,temperature,,humidity,,
+tree crops,delivery,example or9,"t-posts, used",FBMarketplace,3,120,360,3hr round trip,4,1,tree planting,protect from sheep,sun,,temperature,,humidity,,
+,,,test task 10,,,,,,,,,,,,,,,,
+,,,test task 11,,,,,,,,,,,,,,,,
+,,,test task 12,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,,,,,
