@@ -216,6 +216,35 @@
                 color: hsl(0, 0%, 20%);
                 font-weight: 600;
             }
+            table {
+                border-collapse: collapse;
+                margin: 1rem 0;
+            }
+            th,
+            td {
+                border: 0.06rem solid hsl(0, 0%, 80%);
+                padding: 0.38rem 0.75rem;
+            }
+            th:not(:nth-child(1)),
+            td:not(:nth-child(1)) {
+                text-align: center;
+            }
+            th,
+            tbody tr td:nth-child(1) {
+                background-color: hsl(0, 0%, 90%);
+                font-weight: 700;
+            }
+            thead tr th:nth-child(1) {
+                background-color: hsl(0, 0%, 80%);
+                font-size: 115%;
+                text-align: right;
+            }
+            #markdown-content table:nth-of-type(1) thead tr th:nth-child(3) {
+                background-color: hsl(54, 100%, 80%);
+            }
+            td:has(strong) {
+                background-color: hsl(54, 100%, 90%);
+            }
             hr {
                 border: none;
                 border-top: 0.13rem solid hsl(190, 20%, 90%);

@@ -1,5 +1,29 @@
 # Augmented Jupyter ipydatagrid with React
   * This markdown rendered: /nice-md-outline-renderer.html
+## Demo videos
+  Lengths: [1 minute](demo-video-1-minute.mp4), [5 minutes](demo-video-5-minutes.mp4), [10 minutes](demo-video-10-minutes.mp4)
+  * Farm information management systems potential, but putting data in can be a big chore
+  * [Goals](#goals)
+  * [Benefits](#benefits)
+  * So I built a prototype of the user interface I always wanted
+  * [Nice to have requirements](#nice-to-have-requirements)
+  * [Features > User stories > Tasks hierarchy](#features-user-stories-tasks-hierarchy) are executable specifications
+    * This hierarchy forms one big outline
+    * Some of these specs are executable behavioral test code in the Gherkin language (declarative specifications), directly from this readme
+    * Some of these specs were executed by the LLM coding assistant, directly from this readme
+  * | LLM coding assistant, custom 3-level memory: | 1. <br /> Claude auto-memory | **2. <br /> LLM-generated custom "thread logs"** <br /> (unique to this project?) | 3. <br /> Raw threads saved |
+    |---|---|---|---|
+    | Keeps every prompt | no | **yes** | yes |
+    | Continuous sharing, learning, & improvement for engineers | no | **yes** | yes |
+    | Context reload cost | very cheap | **cheap** | expensive |
+    | Context reload depth | low | **medium & adequate** | high |
+    | Stored (for this project) | organized into this readme, <br />for everyone | **committed in <br />/threads/** | committed in <br />/threads/raw/ |
+  * Live demo of the prototype UI, a front end to a farm management system like FarmOS
+    * categorization, like an outline
+    * fundamental unit of information is an "item or task"
+    * cost planning
+    * prioritization/triage matrix
+    * other metadata
 ## LLM Agent Instructions
   * Read ~/.claude/agents.md at thread start. Do not copy its contents here or to this project's /.claude/agents.md
 ## Goals
@@ -23,9 +47,10 @@
         * progress tracking - kanban
         * definition of done - verification - validation
         * following up - dependencies - next action - order - sequencing
+      * visualizations
 ## Benefits
   * documentation & traceability of value added practices, justifying premium pricing
-  * save time which can be invested into health of farm and farmer
+  * save time which can be invested into health of farm and farmers
 ## Non-functional requirements
   * security
   * privacy
@@ -61,6 +86,7 @@
     * mapped locations 2d vs time
     * mapped location cutaways 2d vs time
     * mapped location cutaways 2d vs time & weather forecast (farm at a glance)
+    * scientific research visualizations (for free from Jupyter)
   * scheduling automation
     * when prerequisite done, dependencies move forward in workflow
     * urgency auto-increases as due date nears, lesser of original value or days remaining?
@@ -74,7 +100,7 @@
   * built with IPyReact, not: "Jupyter UI", "Jupyter-React", Solara, Panel (HoloViz), ReactPy, Marimo, Custom JupyterLab Extension, Plotly (jupyter-dash)
   * built with React 18 (pinned to ^18.2.0 via JupyterLab staging resolutions; IPyReact 0.5.0 supports React 18 only)
   * stored in GitLab CI
-## Features > User stories > Tasks heirarchy
+## Features > User stories > Tasks hierarchy
 ### Feature: Read
   #### Scenario: As a business owner, I want to start the notebook
     * Given I am on the "root" page
@@ -255,7 +281,7 @@
     * ~~basic keyboard move of grid cell value left and right~~
     * ~~constrain moves among only category, subcategory, sub-subcategory~~
     * ~~if row has a value for col:[item or task], and col:[category, subcategory, or sub-subcategory] are empty, then copy the previous row's values, displayed in light text~~
-      * ~~aka: row header category heirarchy which shadow-inherits & fills-down~~
+      * ~~aka: row header category hierarchy which shadow-inherits & fills-down~~
       * ~~aka: hierarchical row headers with shadow fill-down~~
       * ~~inherit on initial load~~
       * ~~auto-update inherited values when category or item columns change~~
@@ -429,7 +455,7 @@
     * Standard pytest plugins work (pytest-splinter for browser testing)
     * Step definitions are just Python functions with decorators
     * Powerful parametrization with Scenario Outlines
-  * from user stories in ## Features > User stories > Tasks heirarchy
+  * from user stories in ## Features > User stories > Tasks hierarchy
   * future: coverage analysis
   * canvas testing options 
     * cell position computation ( _open_grid_cell_editor() )

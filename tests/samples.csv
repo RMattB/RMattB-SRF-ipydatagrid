@@ -6,7 +6,7 @@ chicken eggs,consumable supplies,,pine shavings,FarmAndFleet,8,2,16,local,1,4,da
 sheep meat,processing,example or6,meat processing,Eickmans,130,10,1300,4hr round trip,2,4,card & letter key code,usda certified,sun,post-rain,temperature,warm (75-84),humidity,,
 veg+ csa,packaging,example or7,compostable clear boat tops,WorldCentric,2,100,200,>$75,3,3,per variety,visible colors,sun,sunny,temperature,hot (>=85),humidity,,
 seedlings,storage,example or8,greenhouse shelving,Menards,160,2,320,local,4,2,forkable shelving,scale seedlings,sun,,temperature,,humidity,,
-tree crops,delivery,example or9,"t-posts, used",FBMarketplace,3,120,360,3hr round trip,4,1,tree planting,protect from sheep,sun,,temperature,,humidity,,
+tree crops,fruit trees,example or9,plant trees,us,3,45,135,,4,1,tree planting,perennial food,sun,cloudy,temperature,cool (50-64),humidity,low,
 ,,,test task 10,,,,,,,,,,,,,,,,
 ,,,test task 11,,,,,,,,,,,,,,,,
 ,,,test task 12,,,,,,,,,,,,,,,,
