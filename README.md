@@ -608,7 +608,7 @@
   * ~~rename ext col to extended~~
   * ~~fix tests for col placement independence, support gherkin @ignore~~
   * ~~relatable demo sample-test content~~
-  * demo video (OBS Studio)
+  * ~~demo videos (OBS Studio)~~
   * prep for gitlab
   * tag v0.1
   * gitlab
