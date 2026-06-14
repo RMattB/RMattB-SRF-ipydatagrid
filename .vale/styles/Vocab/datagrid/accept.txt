@@ -1,16 +1,17 @@
 grid cell
-Jupyter cell
+notebook cell
 
 
 
 
 grid cell
+shift-grid-cell-widget
 cell value
 cell editing
-Jupyter cell
 notebook cell
 code cell
 markdown cell
+notebook cell
 spreadsheet
 IPyReact
 ipydatagrid

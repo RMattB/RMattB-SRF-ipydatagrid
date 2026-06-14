@@ -24,7 +24,7 @@ make lint
 ## What Gets Checked
 
 ### 1. Terminology Consistency
-* **Ambiguous "cell"** - Must use "grid cell" or "Jupyter cell"
+* **Ambiguous "cell"** - Must use "grid cell" or "notebook cell"
 * Automatically syncs from `TERMINOLOGY.md` to Vale vocab
 * Checks Python strings, JavaScript strings, and markdown
 
@@ -164,7 +164,7 @@ chmod +x .git/hooks/pre-commit
 See `TERMINOLOGY.md` for full rules. Key points:
 
 * ❌ **Never** use just "cell" - it's ambiguous
-* ✅ **Always** specify "grid cell" or "Jupyter cell"
+* ✅ **Always** specify "grid cell" or "notebook cell"
 * The linter automatically checks all code strings and documentation
 
 ## Fixing Issues
@@ -186,7 +186,7 @@ See `TERMINOLOGY.md` for full rules. Key points:
 
 # Good
 * Given I focus on a grid cell
-* When I enter a cell value
+* When I enter a grid cell value
 * Then the value should be saved
 ```
 

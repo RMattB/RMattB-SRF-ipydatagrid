@@ -255,7 +255,7 @@
     * When I use keyboard to delete contents
     * Then the grid cell value should be empty
   * Tasks
-    * ~~test single cell deletion~~
+    * ~~test single grid cell deletion~~
   #### Scenario: As a business owner, I want to delete grid cell values of a row
     * Given I select a row
     * When I use keyboard to delete row grid cell values
@@ -335,9 +335,9 @@
               * **`_user_data` (source of truth):** Holds only explicitly entered values (empty string for filled-down rows) and filldown flag/cleared columns. `grid.data` is derived — it contains filled-down values populated by `_apply_filldown` that are indistinguishable from explicit values without the filldown flag columns.
               * **`grid.data = data` (full reassignment):** Required because `set_cell_value_by_index` doesn't refresh `cell.metadata.data` — the full row snapshot that `VegaExpr` reads for the grey/black text renderer. Full reassignment forces a complete re-render.
         * ~~Chunk 4.1 - fix resulting ui bugs~~
-          * ~~edits to any col:"item or task" cell are lost~~
-          * ~~after editing ordinary cell, focus is lost~~
-          * ~~values entered in cells which were previously inheriting do not save~~
+          * ~~edits to any col:"item or task" grid cell are lost~~
+          * ~~after editing ordinary grid cell, focus is lost~~
+          * ~~values entered in grid cells which were previously inheriting do not save~~
           * ~~moved category values not marked explicit (black, rather than inherited, grey)~~
         * ~~Chunk 4.5 - handle manual category entry after inheritance~~
         * ~~Chunk 5 — Alt+Shift+Arrow integration~~
@@ -377,7 +377,7 @@
   * Tasks
     * ~~add modified col to test data, last col~~
     * ~~make modified col non-writable / read only for user~~
-    * ~~when any cell is edited, update it's row's modifed col~~
+    * ~~when any grid cell is edited, update it's row's modifed col~~
   #### Scenario: As a business owner, I want indications of related columns
     * ~~Skipping BDD tests for static styling~~
   * Tasks
@@ -458,7 +458,7 @@
   * from user stories in ## Features > User stories > Tasks hierarchy
   * future: coverage analysis
   * canvas testing options 
-    * cell position computation ( _open_grid_cell_editor() )
+    * grid cell position computation ( _open_grid_cell_editor() )
     * row header click investigation (select_row() in test_delete_steps.py)
       * confirmed correct coordinates: lx=29, ly=76 for row 3 header centre
       * move_to_element_with_offset(viewport, cx, cy) verified to land at lx=29, ly=76
@@ -466,8 +466,8 @@
       * row is NOT selected by any method despite correct coordinates
       * root cause unknown - selenium click events may not satisfy lumino's
         mousedown handler requirements for row header selection
-      * workaround: keyboard-navigate to first data cell in row via nav_to_grid_cell(), then Ctrl+Shift+Right to select full row
-      * when focusing on any cell in a row, the row header changes color.  there is no separate row header indication acknowledging full row selection.
+      * workaround: keyboard-navigate to first data grid cell in row via nav_to_grid_cell(), then Ctrl+Shift+Right to select full row
+      * when focusing on any grid cell in a row, the row header changes color.  there is no separate row header indication acknowledging full row selection.
     * value testing (ex: grid cell edit & copy)
     * selenium 4 basic features
       * elem.save_screenshot(dest_image_file_path)
@@ -534,7 +534,7 @@
     * ~~non-matching data fails yay~~
   * ~~add cols for subcategory and sub-subcategory~~
   * ~~add cols for notes label and value 1, 2, 3~~
-  * ~~investigate double notebook cell edit~~
+  * ~~investigate double notebook grid cell edit~~
   * ~~clarify def active_cell():~~
   * ~~disambiguate "cell" in tests~~
   * ~~change column pixel guessing to keyboard nav for much faster testing, and datagrid autoscroll support~~
@@ -612,6 +612,7 @@
   * lint
     * ~~lint ignore long lines, .venv & threads~~
     * ~~rename ambiguous shift-cell-widget to shift-grid-cell-widget,thanks to Vale prose linter~~
+    * ~~rename ambiguous "Jupyter cell"~~
   * prep for gitlab
   * tag v0.1
   * gitlab
@@ -633,10 +634,10 @@
   * improve terminology linting with Abstract Syntax Tree (AST) string checking
     * Current grep-based approach in scripts/lint.sh catches double-quoted strings only
     * AST-based checking would catch:
-      * Single-quoted strings: `'focus on a cell'`
-      * Triple-quoted strings (docstrings): `"""cell documentation"""`
-      * f-strings: `f"select {cell}"`
-      * Format strings: `"{}".format(cell)`
+      * Single-quoted strings: `'focus on a grid cell'`
+      * Triple-quoted strings (docstrings): `"""grid cell documentation"""`
+      * f-strings: `f"select {grid-cell}"`
+      * Format strings: `"{}".format(grid-cell)`
     * Implementation options:
       * Python: Use `ast` module to parse and check all string literals
       * JavaScript: Use `acorn` or `@babel/parser` to check string literals

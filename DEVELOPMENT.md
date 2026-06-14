@@ -156,10 +156,10 @@ make clean
 ```
 
 ### Clean Notebook State
-Saved cell outputs (kernel state, widget views) can cause stale renders on
+Saved notebook cell outputs (kernel state, widget views) can cause stale renders on
 reload. Two options:
 
-#### Daily use — reload from disk, restart kernel, run all cells
+#### Daily use — reload from disk, restart kernel, run all notebook cells
 1. `Alt+Q` or `Alt+Shift+Q` to focus the notebook panel
 1. `Alt+R` to reload from disk
 1. `Alt+Q` or `Alt+Shift+Q` to focus the notebook panel

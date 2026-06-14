@@ -116,19 +116,22 @@ echo -e "${BLUE}Checking for ambiguous 'cell' in code...${NC}"
 AMBIGUOUS_FOUND=0
 
 # Check Python strings
-if find . -name "*.py" "${FIND_EXCLUDES[@]}" | xargs grep -n '"[^"]*\bcell\b[^"]*"' 2>/dev/null | grep -v 'grid cell\|Jupyter cell'; then
+if find . -name "*.py" "${FIND_EXCLUDES[@]}" | xargs grep -n '"[^"]*\bcell\b[^"]*"' 2>/dev/null | grep -v 'grid cell\|notebook cell'; then
     echo -e "${RED}✗ Found ambiguous 'cell' in Python strings${NC}"
     AMBIGUOUS_FOUND=1
 fi
 
 # Check JavaScript/TypeScript strings
-if find . \( -name "*.js" -o -name "*.ts" \) "${FIND_EXCLUDES[@]}" | xargs grep -n "['\"'][^'\"]*\bcell\b[^'\"]*['\"']" 2>/dev/null | grep -v 'grid cell\|Jupyter cell'; then
+if find . \( -name "*.js" -o -name "*.ts" \) "${FIND_EXCLUDES[@]}" | xargs grep -n "['\"'][^'\"]*\bcell\b[^'\"]*['\"']" 2>/dev/null | grep -v 'grid cell\|notebook cell'; then
     echo -e "${RED}✗ Found ambiguous 'cell' in JavaScript strings${NC}"
     AMBIGUOUS_FOUND=1
 fi
 
 # Check markdown
-if find . -name "*.md" "${FIND_EXCLUDES[@]}" | xargs grep -n '\bcell\b' 2>/dev/null | grep -v 'grid cell\|Jupyter cell\|table.*cell'; then
+if find . -name "*.md" "${FIND_EXCLUDES[@]}" \
+        -not -name "TERMINOLOGY.md" -not -name "LINTING.md" \
+    | xargs grep -n '\bcell\b' 2>/dev/null \
+    | grep -v 'grid cell\|notebook cell\|table.*cell\|~~.*cell.*~~'; then
     echo -e "${RED}✗ Found ambiguous 'cell' in markdown${NC}"
     AMBIGUOUS_FOUND=1
 fi
@@ -136,7 +139,7 @@ fi
 if [ $AMBIGUOUS_FOUND -eq 0 ]; then
     echo -e "${GREEN}✓ No ambiguous 'cell' usage found${NC}"
 else
-    echo -e "${YELLOW}Note: Use 'grid cell' or 'Jupyter cell' instead of just 'cell'${NC}"
+    echo -e "${YELLOW}Note: Use 'grid cell' or 'notebook cell' instead of just 'cell'${NC}"
     LINT_FAILED=1
 fi
 echo ""

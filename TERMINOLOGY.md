@@ -7,12 +7,12 @@
 
 ## Disambiguation Rules
 
-### ❌ Forbidden: "cell"
-**Reason:** Ambiguous - could mean grid cell or Jupyter cell
+### ❌ Forbidden: "cell", "Jupyter cell"
+**Reason:** Ambiguous - could mean grid cell or notebook cell
 
 **Use Instead:**
-* `grid cell` - a cell in the data grid (spreadsheet cell)
-* `Jupyter cell` - a code/markdown cell in the notebook
+* `grid cell` - a cell in the data grid (spreadsheet-like cell)
+* `notebook cell` - a code/markdown cell in the notebook
 
 **Examples:**
 
@@ -26,7 +26,7 @@ enter value in cell
 ✅ Good:
 ```
 focus on a grid cell
-delete the Jupyter cell
+delete the notebook cell
 enter value in grid cell
 ```
 
@@ -34,14 +34,15 @@ enter value in grid cell
 
 ### Grid/Spreadsheet Context
 * `grid cell` - individual cell in the data grid
+* `grid-cell` - hyphenated form used in DOM ids and CSS selectors (e.g. `shift-grid-cell-widget`)
 * `cell value` - the value/content of a grid cell (context makes it clear)
 * `cell editing` - editing a grid cell (context makes it clear)
 
 ### Jupyter Context
-* `Jupyter cell` - code or markdown cell in the notebook
-* `notebook cell` - same as Jupyter cell
-* `code cell` - Jupyter cell containing code
-* `markdown cell` - Jupyter cell containing markdown
+* `notebook cell` - code or markdown cell in the notebook
+* `code cell` - notebook cell containing code
+* `markdown cell` - notebook cell containing markdown
+* ~~`Jupyter cell`~~ - deprecated alias for `notebook cell`; use `notebook cell` instead
 
 ## Other Terminology
 
@@ -61,8 +62,8 @@ enter value in grid cell
 
 ### Why "cell" is forbidden
 In this project, we work with both:
-1. **Jupyter notebooks** - which have cells (code cells, markdown cells)
-2. **Data grids** - which have cells (spreadsheet cells)
+1. **Jupyter notebooks** - which have cells (notebook cells, code cells, markdown cells)
+2. **Data grids** - which have cells (spreadsheet-like grid cells)
 
 Using just "cell" creates confusion about which type is meant. Always specify which one you're referring to.
 
