@@ -1,22 +1,7 @@
 grid cell
-notebook cell
-
-
-
-
-grid cell
-shift-grid-cell-widget
-cell value
-cell editing
+grid-cell
+grid cell value
+grid cell editing
 notebook cell
 code cell
 markdown cell
-notebook cell
-spreadsheet
-IPyReact
-ipydatagrid
-JupyterLab
-JupyterLite
-scripts/lint.sh
-LINTING.md
-make lint

@@ -2,7 +2,7 @@
 
 <!-- 
   Vale enforcement: .vale/styles/Vocab/datagrid/
-  Keep these in sync manually (they're small)
+  Kept in sync via lint.sh
 -->
 
 ## Disambiguation Rules
@@ -35,14 +35,13 @@ enter value in grid cell
 ### Grid/Spreadsheet Context
 * `grid cell` - individual cell in the data grid
 * `grid-cell` - hyphenated form used in DOM ids and CSS selectors (e.g. `shift-grid-cell-widget`)
-* `cell value` - the value/content of a grid cell (context makes it clear)
-* `cell editing` - editing a grid cell (context makes it clear)
+* `grid cell value` - the value/content of a grid cell (context makes it clear)
+* `grid cell editing` - editing a grid cell (context makes it clear)
 
 ### Jupyter Context
 * `notebook cell` - code or markdown cell in the notebook
 * `code cell` - notebook cell containing code
 * `markdown cell` - notebook cell containing markdown
-* ~~`Jupyter cell`~~ - deprecated alias for `notebook cell`; use `notebook cell` instead
 
 ## Other Terminology
 

@@ -102,7 +102,7 @@ if [ -f "TERMINOLOGY.md" ]; then
     grep "❌.*\".*\"" TERMINOLOGY.md | sed -n 's/.*"\([^"]*\)".*/\1/p' > .vale/styles/Vocab/datagrid/reject.txt || true
     
     # Extract allowed terms: look for lines with "✅" or backticks
-    grep -E "✅|\`" TERMINOLOGY.md | sed -n 's/.*`\([^`]*\)`.*/\1/p' > .vale/styles/Vocab/datagrid/accept.txt || true
+    sed -n '/^## Allowed Terms/,/^## /p' TERMINOLOGY.md | grep -E "✅|\`" | sed -n 's/[^`]*`\([^`]*\)`.*/\1/p' > .vale/styles/Vocab/datagrid/accept.txt || true
     
     echo -e "${GREEN}✓ Terminology synced to Vale vocab${NC}"
 else
@@ -116,7 +116,9 @@ echo -e "${BLUE}Checking for ambiguous 'cell' in code...${NC}"
 AMBIGUOUS_FOUND=0
 
 # Check Python strings
-if find . -name "*.py" "${FIND_EXCLUDES[@]}" | xargs grep -n '"[^"]*\bcell\b[^"]*"' 2>/dev/null | grep -v 'grid cell\|notebook cell'; then
+if find . -name "*.py" "${FIND_EXCLUDES[@]}" \
+    | xargs grep -n '"[^"]*\bcell\b[^"]*"' 2>/dev/null \
+    | grep -v 'grid cell\|grid-cell'; then
     echo -e "${RED}✗ Found ambiguous 'cell' in Python strings${NC}"
     AMBIGUOUS_FOUND=1
 fi
@@ -131,7 +133,7 @@ fi
 if find . -name "*.md" "${FIND_EXCLUDES[@]}" \
         -not -name "TERMINOLOGY.md" -not -name "LINTING.md" \
     | xargs grep -n '\bcell\b' 2>/dev/null \
-    | grep -v 'grid cell\|notebook cell\|table.*cell\|~~.*cell.*~~'; then
+    | grep -v 'grid cell\|grid-cell\|notebook cell\|table.*cell\|~~.*cell.*~~'; then
     echo -e "${RED}✗ Found ambiguous 'cell' in markdown${NC}"
     AMBIGUOUS_FOUND=1
 fi

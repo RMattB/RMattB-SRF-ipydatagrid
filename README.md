@@ -300,40 +300,7 @@
           * ~~Ensure all shadow column writes use `bool(...)` not `numpy.bool_`~~
           * ~~Can be applied as a one-liner fix to Chunk 2's write path~~
           * ~~Depends on: Chunk 2~~
-          * inherited rows update automatically:
-            ```mermaid
-            sequenceDiagram
-                participant User
-                participant Canvas as lumino canvas
-                participant ipydatagrid as ipydatagrid (Python)
-                participant Handler as _on_cell_change (kernel thread)
-                participant UserData as _user_data (source of truth)
-                participant Thread as background thread
-                participant GridData as grid.data (display model)
-                participant Renderer as VegaExpr renderer
-            
-                User->>Canvas: types value, presses Enter
-                Canvas->>ipydatagrid: cell-changed comm msg (value included)
-                ipydatagrid->>Handler: on_cell_change fires synchronously
-                Handler->>Handler: shift_widget.updating? skip if True
-                Handler->>UserData: update _user_data[row][col] directly
-                Handler->>Thread: spawn debounced timer (50ms)
-                Thread->>Thread: acquire _user_data_lock
-                Thread->>Thread: check _move_generation unchanged
-                Thread->>UserData: _apply_filldown on copy
-                Thread->>GridData: grid.data = data — full reassignment
-                GridData->>Renderer: front-end re-renders all rows
-                Renderer->>Canvas: light text for inherited, dark for explicit
-                Thread->>Thread: release lock, updating = False
-            ```
-            * Why each layer matters
-              * **`grid.on_cell_change`:** ipydatagrid calls registered handlers with `{row, column, value}` whenever a cell is committed — by the user OR by `set_cell_value_by_index`. The `shift_widget.updating` guard filters out programmatic writes (from `_on_move` and `grid.data = data`).
-              * **Synchronous `_user_data` update:** The handler runs on the kernel thread and updates `_user_data` immediately — no sleep, no re-read of `grid.data`. The edited value arrives directly in the `cell` dict.
-              * **Debounced background thread:** A 50ms `threading.Timer` coalesces rapid calls (e.g. multi-cell Delete) into one recomputation. The timer is cancelled and restarted on each call within the debounce window.
-              * **`_user_data_lock`:** Serialises access between the background thread (`_apply_filldown` + `_user_data` filldown flag update) and `_on_move` (which also writes `_user_data` on the kernel thread). Prevents the thread from reading a half-updated `_user_data`.
-              * **`_move_generation` counter:** Incremented by `_on_move` inside the lock. The thread checks it inside the lock — if it changed since the edit fired, a move happened after the edit, so `grid.data = data` is skipped to avoid overwriting the move result.
-              * **`_user_data` (source of truth):** Holds only explicitly entered values (empty string for filled-down rows) and filldown flag/cleared columns. `grid.data` is derived — it contains filled-down values populated by `_apply_filldown` that are indistinguishable from explicit values without the filldown flag columns.
-              * **`grid.data = data` (full reassignment):** Required because `set_cell_value_by_index` doesn't refresh `cell.metadata.data` — the full row snapshot that `VegaExpr` reads for the grey/black text renderer. Full reassignment forces a complete re-render.
+          * ~~inherited rows update automatically~~
         * ~~Chunk 4.1 - fix resulting ui bugs~~
           * ~~edits to any col:"item or task" grid cell are lost~~
           * ~~after editing ordinary grid cell, focus is lost~~
@@ -614,6 +581,8 @@
     * ~~rename ambiguous shift-cell-widget to shift-grid-cell-widget,thanks to Vale prose linter~~
     * ~~rename ambiguous "Jupyter cell"~~
     * ~~fix lint Flake8 (Python)~~
+    * ~~update vale lint config~~
+    * rename ambiguous: cell changed
   * prep for gitlab
   * tag v0.1
   * gitlab
