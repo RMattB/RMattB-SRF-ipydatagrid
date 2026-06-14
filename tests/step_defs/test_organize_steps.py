@@ -23,7 +23,6 @@ from tests.step_defs.test_update_steps import (
     COLUMN_INDEX,
     _click_grid_cell,
     _navigate_and_open_editor,
-    _open_grid_cell_editor,
 )
 
 # Load all scenarios from the feature file

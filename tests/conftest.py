@@ -13,13 +13,16 @@ def pytest_collection_modifyitems(items):
             item.add_marker(pytest.mark.skip(reason="marked @ignore"))
 
 
-from selenium.webdriver import Firefox
-from selenium.webdriver.common.action_chains import ActionChains
-from selenium.webdriver.common.by import By
-from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.firefox.options import Options
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+# Selenium imports are intentionally below pytest_collection_modifyitems so that
+# the @ignore marker hook works even if selenium is not installed (e.g. during
+# make test-notebook which does not need a browser).
+from selenium.webdriver import Firefox  # noqa: E402
+from selenium.webdriver.common.action_chains import ActionChains  # noqa: E402
+from selenium.webdriver.common.by import By  # noqa: E402
+from selenium.webdriver.common.keys import Keys  # noqa: E402
+from selenium.webdriver.firefox.options import Options  # noqa: E402
+from selenium.webdriver.support import expected_conditions as EC  # noqa: E402
+from selenium.webdriver.support.ui import WebDriverWait  # noqa: E402
 
 JUPYTERLAB_URL = "http://localhost:8888/lab/workspaces/auto-t/tree/notebook.ipynb"
 

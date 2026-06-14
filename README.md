@@ -613,6 +613,7 @@
     * ~~lint ignore long lines, .venv & threads~~
     * ~~rename ambiguous shift-cell-widget to shift-grid-cell-widget,thanks to Vale prose linter~~
     * ~~rename ambiguous "Jupyter cell"~~
+    * ~~fix lint Flake8 (Python)~~
   * prep for gitlab
   * tag v0.1
   * gitlab

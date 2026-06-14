@@ -2,3 +2,6 @@
 max-line-length = 999
 extend-ignore = E501
 exclude = .venv,threads
+per-file-ignores =
+    # Jupyter config uses 'c' by convention, injected by the config loader
+    jupyter_lab_config.py: F821

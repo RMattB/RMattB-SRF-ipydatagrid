@@ -172,7 +172,6 @@ def check_grid_cell_values_saved(browser, active_grid_cell):
     so reading from the kernel is not reliable. Workaround: re-open editor and
     read editor.get_attribute('value') instead.
     """
-    row = active_grid_cell["row"]
     # cursor is already at col 1 (save_notebook reset it)
     # navigate to first edited column
     first_col = COLUMN_INDEX[next(iter(active_grid_cell["edits"]))]
@@ -256,7 +255,7 @@ def check_timestamp_within_one_minute(browser, active_grid_cell, column):
     The modified column is set by _on_cell_change on every cell edit.
     Format: ISO 8601 e.g. "2026-06-03T14:32:01"
     """
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     col = COLUMN_INDEX[column]
     current_col = active_grid_cell["col"]
