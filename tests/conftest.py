@@ -28,9 +28,9 @@ GRID_STATE_DIR = os.path.join(os.path.dirname(__file__), "step_defs")
 
 
 def get_filldown_json(browser, timeout=5):
-    """Read filldown flag column state from the #shift-cell-widget DOM element.
+    """Read filldown flag column state from the #shift-grid-cell-widget DOM element.
 
-    ShiftCellWidget renders a hidden div with id='shift-cell-widget' and
+    ShiftCellWidget renders a hidden div with id='shift-grid-cell-widget' and
     data-filldown set to a JSON dict of {col_name: [bool, ...]} written by
     Python's _write_filldown_json() after every _on_move and _on_cell_changed.
 
@@ -42,7 +42,7 @@ def get_filldown_json(browser, timeout=5):
     deadline = _time.time() + timeout
     while _time.time() < deadline:
         raw = browser.execute_script(
-            "return document.getElementById('shift-cell-widget')?.dataset?.filldown;"
+            "return document.getElementById('shift-grid-cell-widget')?.dataset?.filldown;"
         )
         if raw and raw != "{}":
             return json.loads(raw)
@@ -50,7 +50,7 @@ def get_filldown_json(browser, timeout=5):
 
     raise RuntimeError(
         f"get_filldown_json timed out after {timeout}s — "
-        "#shift-cell-widget[data-filldown] not available or empty"
+        "#shift-grid-cell-widget[data-filldown] not available or empty"
     )
 
 

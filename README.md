@@ -611,7 +611,7 @@
   * ~~demo videos (OBS Studio)~~
   * lint
     * ~~lint ignore long lines, .venv & threads~~
-    * rename ambiguous shift-cell-widget to shift-grid-cell-widget
+    * ~~rename ambiguous shift-cell-widget to shift-grid-cell-widget,thanks to Vale prose linter~~
   * prep for gitlab
   * tag v0.1
   * gitlab

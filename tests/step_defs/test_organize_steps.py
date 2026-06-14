@@ -237,7 +237,7 @@ def check_grid_cell_in_row_is_focused(browser, active_grid_cell, row):
 def check_grid_cell_is_explicit(browser, active_grid_cell):
     """Assert the filldown flag is False for the current grid cell.
 
-    Reads filldown state from the #shift-cell-widget DOM element, which
+    Reads filldown state from the #shift-grid-cell-widget DOM element, which
     ShiftCellWidget keeps up to date via _write_filldown_json() after every
     _on_move and _on_cell_changed call.
     """
@@ -275,7 +275,7 @@ def check_row_inherits_value(browser, active_grid_cell, row, value, column):
     is_filled = False
     while _t.time() < deadline:
         raw = browser.execute_script(
-            "return document.getElementById('shift-cell-widget')?.dataset?.filldown;"
+            "return document.getElementById('shift-grid-cell-widget')?.dataset?.filldown;"
         )
         try:
             filldown = _j.loads(raw or "{}")
