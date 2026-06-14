@@ -2,7 +2,7 @@
   * This markdown rendered: /nice-md-outline-renderer.html
 ## Demo videos
   Lengths: [1 minute](demo-video-1-minute.mp4), [5 minutes](demo-video-5-minutes.mp4), [10 minutes](demo-video-10-minutes.mp4)
-  * Farm information management systems potential, but putting data in can be a big chore
+  * Farm information management systems have great potential, but putting data in can be a big chore
   * [Goals](#goals)
   * [Benefits](#benefits)
   * So I built a prototype of the user interface I always wanted
@@ -162,7 +162,7 @@
           * ~~does nothing in current jupyterlab ipydatagrid~~
         * ~~Up: Shift + Enter~~
           * ~~does nothing in currenty jupyterlab ipydatagrid~~
-          * ~~adds a new **notebook** cell (after the ipydatagrid notebook cell)~~
+          * ~~adds a new **notebook** cell (after the notebook cell containing ipydatagrid)~~
         * ~~Right: Tab~~
           * ~~does nothing in currenty jupyterlab ipydatagrid~~
         * ~~Left: Shift + Tab~~
@@ -182,48 +182,49 @@
         * move focus down: down arrow, page down
         * move focus with arrow to edge of grid: ctrl plus arrow
       * other keys actual behavior
-        * extend grid cell selection: shift + move focus
-        * edit and select all text in grid cell
-          * function keys
-            * accidental feature: f2 keyCode 113 = 'q' via String.fromCharCode, matches /[a-zA-Z0-9-_ ]/ in lumino keydown handler
-            * all f1-f11 keyCodes map to letters matching the regex, but browser intercepts most
-            * f1: captured by firefox (help)
-            * f2: grid cell edit mode (confirmed via debugger)
-            * f3: captured by firefox (find)
-            * f4: grid cell edit mode (confirmed)
-            * f5: captured by firefox (reload)
-            * f6: captured by firefox (address bar focus)
-            * f7: captured by firefox (caret browsing)
-            * f8: grid cell edit mode (confirmed)
-            * f9: grid cell edit mode (confirmed)
-            * f10: captured by firefox (drop down menu)
-            * f11: captured by firefox (fullscreen)
-            * f12: no match (keyCode 123 = '{', fails regex)
-          * ctrl plus non-special letter
-            * accidental feature: ctrl-a keyCode 65 = 'A' via String.fromCharCode, matches /[a-zA-Z0-9-_ ]/
-            * ctrl-b: captured by notebook ui (show/hide file browser sidebar)
-            * ctrl-d: captured by firefox (bookmark)
-            * ctrl-e: grid cell edit mode (confirmed)
-            * ctrl-f: captured by notebook ui (find within notebook cells, not grid cells)
-            * ctrl-g: grid cell edit mode (confirmed)
-            * ctrl-h through ctrl-z: untested - likely mix of browser/notebook/grid captures
-          * space: grid cell edit mode (confirmed)
-        * edit grid cell: any letter or digit
-          * existing text pre-selected via input.select() - typed character immediately replaces it
-          * same accidental feature mechanism as f2 and ctrl plus non-special letter
         * leave editing of grid cell: esc
         * unfocus/blur & home grid cursor position: esc
           * confirmed: after double esc, arrow key navigation originates from first grid cell (top-left)
         * delete grid cell value: del
-        * copy grid cell value: ctrl-c
+        * copy grid cell value: ctrl+c
           * custom handler required: data lives on canvas, not in html dom
           * lumino extracts from DataModel and writes to clipboard
-        * paste grid cell value: ctrl-v
+        * paste grid cell value: ctrl+v
           * no custom handler needed: pastes natively into the `<input>` editor
-          * works outside edit mode too: ctrl-v keyCode 86 = 'V' accidentally
+          * works outside edit mode too: ctrl+v keyCode 86 = 'V' accidentally
             matches /[a-zA-Z0-9-_ ]/, opening the editor via the same regex
             side effect as f2; browser then immediately pastes into the
             newly focused, all-selected `<input>`
+        * extend grid cell selection: shift + move focus
+        * grid cell edit mode and select all text
+          * space: grid cell edit mode & select all (confirmed)
+          * function keys
+            * all f1-f11 keyCodes map to letters matching the regex, but browser intercepts most
+            * f1: captured by firefox (help)
+            * f2: grid cell edit mode & select all (confirmed via debugger)
+              * accidental feature: f2 keyCode 113 = 'q' via String.fromCharCode, matches /[a-zA-Z0-9-_ ]/ in lumino keydown handler
+            * f3: captured by firefox (find)
+            * f4: grid cell edit mode & select all (confirmed)
+            * f5: captured by firefox (reload)
+            * f6: captured by firefox (address bar focus)
+            * f7: captured by firefox (caret browsing)
+            * f8: grid cell edit mode & select all (confirmed)
+            * f9: grid cell edit mode & select all (confirmed)
+            * f10: captured by firefox (drop down menu)
+            * f11: captured by firefox (fullscreen)
+            * f12: no match (keyCode 123 = '{', fails regex)
+          * ctrl plus non-special letter
+            * via String.fromCharCode, matches /[a-zA-Z0-9-_ ]/
+            * ctrl+a: accidental feature of edit & select all, any non-special letter does that
+            * ctrl+b: captured by notebook ui (show/hide file browser sidebar)
+            * ctrl+d: captured by firefox (bookmark)
+            * ctrl+e: grid cell edit mode & select all (confirmed)
+            * ctrl+f: captured by notebook ui (find within notebook cells, not grid cells)
+            * ctrl+g: grid cell edit mode & select all (confirmed)
+            * ctrl+h through ctrl+z: untested - likely mix of browser/notebook/grid captures
+          * any letter or digit
+            * existing text all pre-selected via input.select() - typed character immediately replaces it
+            * same accidental feature mechanism as f2 and ctrl plus non-special letter
       * modifier key platform differences
         * per .venv/share/jupyter/lab/staging/node_modules/@lumino/domutils/src/platform.ts
         * lumino uses Platform.accelKey(event) for the "jump to edge" and copy shortcuts
@@ -233,10 +234,10 @@
         * therefore (@lumino/datagrid/src/basickeyhandler.ts):
           * move focus to edge of grid: ctrl+arrow (linux/windows), cmd+arrow (mac)
           * extend selection to edge: ctrl+shift+arrow (linux/windows), cmd+shift+arrow (mac)
-          * copy grid cell value: ctrl-c (linux/windows), cmd-c (mac)
+          * copy grid cell value: ctrl+c (linux/windows), cmd-c (mac)
           * page up/down with accel key: ignored by lumino (Platform.accelKey check returns early)
       * ui planning note: any unintercepted ctrl+letter or f-key (f1-f11) will
-        accidentally trigger grid cell edit mode via lumino's regex side effect.
+        accidentally trigger grid cell edit mode & select all via lumino's regex side effect.
         custom keyboard shortcuts for features (Create, Delete, Organize etc.)
         must either: avoid these keys, intercept them before lumino's keydown
         handler, or override ipydatagrid's KeyHandler to use event.key instead
@@ -508,7 +509,7 @@
   * ~~make notebook test window shorter, 800~~
   * ~~show modifier & arrow keys' active keydowns with cursor~~
   * ~~ensure that all threads file names are prefixed with sortable date~~
-  * ~~doc mvc classes, inside venn diagram of stack layers, as 2 separate svg renderings: 1: plantuml and 2: mermaid graph TD~~
+  * ~~test doc of mvc classes, inside venn diagram of stack layers, as 2 separate svg renderings: 1: plantuml and 2: mermaid graph TD~~
     * plantuml
       ![MVC stack PlantUML](threads/2026-06-02%20mvc-stack-plantuml.svg)
     * mermaid
@@ -588,9 +589,21 @@
     * ~~Check `.gitignore` covers `.venv/`, `__pycache__/`, `*.pyc`, `.pytest_cache/` — standard Python noise~~
     * ~~Add a `requirements.txt` — the `make install` command pip-installs packages directly; a pinned requirements file makes it reproducible for others~~
     * ~~`README.md` mentions GitLab CI but there's no `.gitlab-ci.yml` yet — at minimum a lint job~~
-  * tag v0.1
+  * ~~doc keys in notebook markdown cell immediately below datagrid:~~
+    * ### Editing the grid cells
+      * The Shift key normally shifts into uppercase.  The **Alt**ernate things Shift does here with the **Alt** key are:
+      | Action | Keys |
+      |---|---|
+      | Shift a category Left or Right | Shift+Alt+Left Arrow, Shift+Alt+Right Arrow |
+      | Shift an entire row Up or Down | Shift+Alt+Up Arrow, Shift+Alt+Down Arrow |
+      | Copy | Ctrl/Cmd + C |
+      | Paste | Ctrl/Cmd + V |
+      | Edit | type any letter, number, F2, or double-click |
+      | Leave Edit, Deselect | Esc |
+      | Delete grid cell value | Del, Backspace |
+  * ~~tag first prototype pre-alpha release v0.1.0~~
   * gitlab
-  * gitlab -> github directly?
+  * gitlab -> github direct import?
   * spike03 branch
   * karpathy-inspired agents add?
   * check/auto-lint notebook
@@ -603,8 +616,9 @@
   * add selenium failed test screenshots to gitlab ci
   * improve tests' content independence
   * move down incorrect focus
-  * file zed bug for gherkin *.feature Toggle Line Comment
+  * move explicit category from anywhere in the row
   * "lumino moves the cursor down one row on Escape-after-edit" - CND
+  * file zed bug for gherkin *.feature Toggle Line Comment
   * doc local test config with jupyter_lab_config.py
   * vale config missing** (`.vale.ini`) - Lint script handles gracefully
   * doc stack layers' key capture with a table of layers vs keys
