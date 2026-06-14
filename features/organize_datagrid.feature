@@ -9,6 +9,9 @@ Feature: Organize data in grid
     When I use keyboard Alt+Shift+Right to move the value right
     Then I should see the grid cell is focused
     Then I should see a grid cell value of "duck meat" for "subcategory"
+    When I use keyboard Alt+Shift+Left to move the value left
+    Then I should see the grid cell is focused
+    Then I should see a grid cell value of "duck meat" for "category"
 
   Scenario: Categorize a new grid cell value hierarchically
     Given I am focused on col 1 in row 10
@@ -23,22 +26,22 @@ Feature: Organize data in grid
     # recomputation — regression guard for the bug where _on_move marked
     # _user_data explicit but left grid.data filldown flag columns stale, causing
     # _on_cell_changed to re-inherit over the moved value.
-    When I trigger cell changed
+    When I trigger grid cell changed
     Then I should see a grid cell value of "test-cat10" for "subcategory"
     Then I should see the grid cell value is explicit
     When I use keyboard Alt+Shift+Right to move the value right
     Then I should see the grid cell is focused
-    When I trigger cell changed
+    When I trigger grid cell changed
     Then I should see a grid cell value of "test-cat10" for "sub-subcategory"
     Then I should see the grid cell value is explicit
     When I use keyboard Alt+Shift+Left to move the value left
     Then I should see the grid cell is focused
-    When I trigger cell changed
+    When I trigger grid cell changed
     Then I should see a grid cell value of "test-cat10" for "subcategory"
     Then I should see the grid cell value is explicit
     When I use keyboard Alt+Shift+Left to move the value left
     Then I should see the grid cell is focused
-    When I trigger cell changed
+    When I trigger grid cell changed
     Then I should see a grid cell value of "test-cat10" for "category"
     Then I should see the grid cell value is explicit
     # Verify adjacent blank rows inherit the new category value — regression guard

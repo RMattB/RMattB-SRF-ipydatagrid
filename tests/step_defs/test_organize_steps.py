@@ -337,7 +337,7 @@ def check_row_inherits_value(browser, active_grid_cell, row, value, column):
     active_grid_cell["row"] = row
 
 
-@when("I trigger cell changed")
+@when("I trigger grid cell changed")
 def trigger_cell_changed(browser, active_grid_cell):
     """Re-enter the current grid cell's value to trigger _on_cell_change.
 

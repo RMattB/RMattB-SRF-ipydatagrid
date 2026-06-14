@@ -576,13 +576,13 @@
   * ~~fix tests for col placement independence, support gherkin @ignore~~
   * ~~relatable demo sample-test content~~
   * ~~demo videos (OBS Studio)~~
-  * lint
+  * ~~lint~~
     * ~~lint ignore long lines, .venv & threads~~
     * ~~rename ambiguous shift-cell-widget to shift-grid-cell-widget,thanks to Vale prose linter~~
     * ~~rename ambiguous "Jupyter cell"~~
     * ~~fix lint Flake8 (Python)~~
     * ~~update vale lint config~~
-    * rename ambiguous: cell changed
+    * ~~rename ambiguous: cell changed~~ Linting Summary: ✓ All checks passed!
   * prep for gitlab
   * tag v0.1
   * gitlab
@@ -590,6 +590,7 @@
   * karpathy-inspired agents add
   * spike03 branch
   * linger selenium cursor metadata visibly
+  * improve tests' content independence
   * move down incorrect focus
   * some shell exceptions
   * file zed bug for gherkin *.feature Toggle Line Comment
