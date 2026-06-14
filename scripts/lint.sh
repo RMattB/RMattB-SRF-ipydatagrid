@@ -51,6 +51,24 @@ NC='\033[0m' # No Color
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_ROOT"
 
+# Directories to exclude from all linting
+EXCLUDE_DIRS=".venv venv node_modules threads"
+
+# Build find -not -path arguments from EXCLUDE_DIRS
+FIND_EXCLUDES=()
+for _dir in $EXCLUDE_DIRS; do
+    FIND_EXCLUDES+=(-not -path "./$_dir/*")
+done
+
+# Build grep --exclude-dir arguments from EXCLUDE_DIRS
+GREP_EXCLUDES=""
+for _dir in $EXCLUDE_DIRS; do
+    GREP_EXCLUDES="$GREP_EXCLUDES --exclude-dir=$_dir"
+done
+
+# Build flake8 --exclude argument from EXCLUDE_DIRS (comma-separated)
+FLAKE8_EXCLUDES=$(echo $EXCLUDE_DIRS | tr ' ' ',')
+
 echo -e "${BLUE}=== Datagrid React Linting ===${NC}"
 echo ""
 
@@ -98,19 +116,19 @@ echo -e "${BLUE}Checking for ambiguous 'cell' in code...${NC}"
 AMBIGUOUS_FOUND=0
 
 # Check Python strings
-if find . -name "*.py" -not -path "./.venv/*" -not -path "./venv/*" | xargs grep -n '"[^"]*\bcell\b[^"]*"' 2>/dev/null | grep -v 'grid cell\|Jupyter cell'; then
+if find . -name "*.py" "${FIND_EXCLUDES[@]}" | xargs grep -n '"[^"]*\bcell\b[^"]*"' 2>/dev/null | grep -v 'grid cell\|Jupyter cell'; then
     echo -e "${RED}✗ Found ambiguous 'cell' in Python strings${NC}"
     AMBIGUOUS_FOUND=1
 fi
 
 # Check JavaScript/TypeScript strings
-if find . -name "*.js" -o -name "*.ts" -not -path "./node_modules/*" | xargs grep -n "['\"][^'\"]*\bcell\b[^'\"]*['\"]" 2>/dev/null | grep -v 'grid cell\|Jupyter cell'; then
+if find . \( -name "*.js" -o -name "*.ts" \) "${FIND_EXCLUDES[@]}" | xargs grep -n "['\"'][^'\"]*\bcell\b[^'\"]*['\"']" 2>/dev/null | grep -v 'grid cell\|Jupyter cell'; then
     echo -e "${RED}✗ Found ambiguous 'cell' in JavaScript strings${NC}"
     AMBIGUOUS_FOUND=1
 fi
 
 # Check markdown
-if find . -name "*.md" | xargs grep -n '\bcell\b' 2>/dev/null | grep -v 'grid cell\|Jupyter cell\|table.*cell'; then
+if find . -name "*.md" "${FIND_EXCLUDES[@]}" | xargs grep -n '\bcell\b' 2>/dev/null | grep -v 'grid cell\|Jupyter cell\|table.*cell'; then
     echo -e "${RED}✗ Found ambiguous 'cell' in markdown${NC}"
     AMBIGUOUS_FOUND=1
 fi
@@ -133,11 +151,11 @@ else
 fi
 
 # Step 4: Run Python linters (if Python files exist)
-if find . -name "*.py" | grep -q .; then
+if find . -name "*.py" "${FIND_EXCLUDES[@]}" | grep -q .; then
     if command -v ruff &> /dev/null; then
         run_linter "Ruff (Python)" "ruff check ."
     elif command -v flake8 &> /dev/null; then
-        run_linter "Flake8 (Python)" "flake8 ."
+        run_linter "Flake8 (Python)" "flake8 . --exclude=$FLAKE8_EXCLUDES"
     else
         echo -e "${YELLOW}⚠ No Python linter installed (ruff/flake8), skipping${NC}"
         echo ""
@@ -145,7 +163,7 @@ if find . -name "*.py" | grep -q .; then
 fi
 
 # Step 5: Run JavaScript linters (if JS files exist)
-if find . -name "*.js" -o -name "*.ts" | grep -q .; then
+if find . \( -name "*.js" -o -name "*.ts" \) "${FIND_EXCLUDES[@]}" | grep -q .; then
     if [ -f "package.json" ]; then
         if command -v npm &> /dev/null && grep -q '"lint"' package.json; then
             run_linter "ESLint (JavaScript)" "npm run lint"
@@ -157,7 +175,7 @@ if find . -name "*.js" -o -name "*.ts" | grep -q .; then
 fi
 
 # Step 6: Run CSS linters (if CSS files exist)
-if find . -name "*.css" -o -name "*.html" | grep -q .; then
+if find . \( -name "*.css" -o -name "*.html" \) "${FIND_EXCLUDES[@]}" | grep -q .; then
     if command -v stylelint &> /dev/null; then
         run_linter "Stylelint (CSS)" "stylelint '**/*.css' '**/*.html'"
     else
@@ -170,13 +188,13 @@ fi
 # Note: No standard linter exists for Markdown with embedded Gherkin (MDG)
 # This grep-based approach validates basic keyword usage in scenarios
 # https://github.com/cucumber/gherkin/blob/main/MARKDOWN_WITH_GHERKIN.md
-if grep -r "Scenario:" . --include="*.md" &> /dev/null; then
+if grep -r "Scenario:" . --include="*.md" $GREP_EXCLUDES &> /dev/null; then
     echo -e "${BLUE}Checking Gherkin syntax...${NC}"
     
     GHERKIN_ERRORS=0
     
     # Check for proper Given/When/Then/And keywords
-    if grep -r "Scenario:" . --include="*.md" -A 10 | grep "^\s*\*\s*[^G|W|T|A]" | grep -v "Scenario:\|Tasks"; then
+    if grep -r "Scenario:" . --include="*.md" $GREP_EXCLUDES -A 10 | grep "^\s*\*\s*[^G|W|T|A]" | grep -v "Scenario:\|Tasks"; then
         echo -e "${RED}✗ Found Gherkin steps without Given/When/Then/And${NC}"
         GHERKIN_ERRORS=1
     fi

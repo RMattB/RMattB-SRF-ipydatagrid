@@ -609,6 +609,9 @@
   * ~~fix tests for col placement independence, support gherkin @ignore~~
   * ~~relatable demo sample-test content~~
   * ~~demo videos (OBS Studio)~~
+  * lint
+    * ~~lint ignore long lines, .venv & threads~~
+    * rename ambiguous shift-cell-widget to shift-grid-cell-widget
   * prep for gitlab
   * tag v0.1
   * gitlab
