@@ -1,0 +1,17 @@
+# GitLab CI pipeline for datagrid-react
+# Runs on merge requests and pushes to main.
+
+stages:
+  - lint
+
+lint:
+  stage: lint
+  image: python:3.11
+  before_script:
+    - pip install flake8
+  script:
+    - chmod +x scripts/lint.sh
+    - ./scripts/lint.sh
+  only:
+    - merge_requests
+    - main

@@ -583,20 +583,26 @@
     * ~~fix lint Flake8 (Python)~~
     * ~~update vale lint config~~
     * ~~rename ambiguous: cell changed~~ Linting Summary: ✓ All checks passed!
-  * prep for gitlab
+  * ~~prep for gitlab~~
     * ~~LICENSE file — none for now, but don't merge outside contributions until chosen.~~
     * ~~Check `.gitignore` covers `.venv/`, `__pycache__/`, `*.pyc`, `.pytest_cache/` — standard Python noise~~
     * ~~Add a `requirements.txt` — the `make install` command pip-installs packages directly; a pinned requirements file makes it reproducible for others~~
-    * `README.md` mentions GitLab CI but there's no `.gitlab-ci.yml` yet — at minimum a lint job
+    * ~~`README.md` mentions GitLab CI but there's no `.gitlab-ci.yml` yet — at minimum a lint job~~
   * tag v0.1
   * gitlab
   * gitlab -> github directly?
-  * karpathy-inspired agents add
   * spike03 branch
+  * karpathy-inspired agents add?
+  * check/auto-lint notebook
+  * pre-commmit hook lint
   * linger selenium cursor metadata visibly
+  * some shell exceptions
+  * profile row move
+  * add unit tests to gitlab ci
+  * add selenium tests to gitlab ci
+  * add selenium failed test screenshots to gitlab ci
   * improve tests' content independence
   * move down incorrect focus
-  * some shell exceptions
   * file zed bug for gherkin *.feature Toggle Line Comment
   * "lumino moves the cursor down one row on Escape-after-edit" - CND
   * doc local test config with jupyter_lab_config.py
@@ -632,7 +638,6 @@
       grid = DataGrid(pd.DataFrame({'test': [1,2,3]}))
       grid  # Does it display?
       ```
-    * Pin working versions in requirements.txt
     * Document tested combinations in COMPATIBILITY.md
     * Review quarterly for security updates
   * pyproject.toml before distribution
