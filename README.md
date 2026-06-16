@@ -444,7 +444,16 @@
       * expect(File.exists?(dest_image_file_path)).to be true
       * puts FastImage.type(dest_image_file_path) # => "png"
       * image_dimensions = IO.read(dest_image_file_path)[0x10..0x18].unpack('NN')
-    * screenshot comparison (BackstopJS)
+    * screenshot comparison (BackstopJS-like Playwright + Galata)
+      * Playwright + Galata is a better fit than BackstopJS for this project
+        * JupyterLab-native API: `page.notebook.runCellByCell()`, `page.theme.setTheme()`, etc. replace fragile Run menu clicking and sleep-based timing in conftest.py
+        * visual regression: pixel-diff (via `pixelmatch`) catches unintended rendering changes to column widths, fill-down grey text, background colours
+        * headed mode + `slowMo` + `--ui` timeline improves on current sleep-based Selenium debugging
+        * ipydatagrid itself uses Playwright + Galata in its own test suite
+        * canvas limit: Playwright cannot inspect individual grid cell values inside the `<canvas>` — same limitation as Selenium; in all tools, grid cell value checking relies on opening edit mode (F2) to expose the `<input>` element in the DOM
+          * workarounds would carry over unchanged: `nav_to_grid_cell` + F2 to read editor input, `#shift-grid-cell-widget[data-filldown]` as DOM state bridge, `export_grid_state` via kernel
+          * `data-filldown` bridge is cleaner in Playwright: `page.locator('#shift-grid-cell-widget').getAttribute('data-filldown')` vs current `browser.execute_script(...)`
+        * migration cost: all step defs would need rewriting in TypeScript; option to run both in parallel (Selenium for BDD scenarios, Playwright for visual regression)
     * border identification (ex: grid cell, chart, ..)
     * costly llm image inspection
     * costly human image inspection
@@ -636,10 +645,10 @@
     * ~~add lint to check this, separate commit~~
     * ~~Allow manual pipeline triggers and use default branch variable~~
     * ~~Pipeline #2605408977 passed~~
-  * gitlab -> github direct import?
+  * gitlab -> github direct import? rmattb
   * github links readme
   * spike03 branch
-  * move to /scripts/clean-pii-keep-names-example--git-filter-repo.sh
+  * delete copy /clean-pii-keep-names-example--git-filter-repo.sh
   * karpathy-inspired agents add?
   * check/auto-lint notebook
   * pre-commmit hook lint

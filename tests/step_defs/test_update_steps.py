@@ -71,6 +71,25 @@ def _open_grid_cell_editor(browser, col, row, retries=3):
     accidentally match. F2 is used here because Ctrl+A leaks the 'a' character
     into the editor input when the canvas does not have focus.
 
+    Grid cell values are rendered on an HTML <canvas> and cannot be read directly
+    by Selenium or any browser automation tool. F2 causes ipydatagrid to
+    superimpose a real <input> DOM element over the canvas at the grid cell's
+    coordinates. All grid cell value assertions in this test suite read from
+    that <input> via .get_attribute('value') — not from the canvas.
+
+    Canvas rendering call chain (lumino DataGrid):
+      grid.data = data                          (Python → WebSocket → JS)
+        → DataGrid.dataModel setter             (datagrid.ts)
+            → DataGrid.repaintContent()         (posts async PaintRequest message)
+                → DataGrid._onViewportPaintRequest()
+                    → DataGrid.paintContent()   (primary paint entry point)
+                        → DataGrid._drawCells() (iterates every visible grid cell)
+                            → TextRenderer.paint(gc, config)  (cellrenderer.ts / textrenderer.ts)
+                                → TextRenderer.drawBackground() → gc.fillRect()  (grid cell bg)
+                                → TextRenderer.drawText()       → gc.fillText()  (grid cell text)
+    gc is a GraphicsContext wrapping an off-screen buffer; cells are blitted to
+    the visible canvas via DataGrid._blitContent() after painting.
+
     Retries on StaleElementReferenceException in case the canvas re-renders.
     """
     for attempt in range(retries):
