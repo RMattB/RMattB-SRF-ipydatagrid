@@ -24,7 +24,7 @@
     * cost planning
     * prioritization/triage matrix
     * other metadata
-## LLM Agent Instructions
+## LLM Agent Instructions (always do)
   * Read ~/.claude/agents.md at thread start. Do not copy its contents here or to this project's /.claude/agents.md
 ## Goals
   1. ease the farm data input bottleneck for farm business owners
@@ -631,9 +631,11 @@
     * readme rendered https://gitlab.com/rmattb-group-jupyter/rmattb-srf-ipydatagrid#augmented-jupyter-ipydatagrid-with-react
     * https://gitlab.com/rmattb-group-jupyter/rmattb-srf-ipydatagrid#augmented-jupyter-ipydatagrid-with-react
     * permalink https://gitlab.com/rmattb-group-jupyter/rmattb-srf-ipydatagrid/-/tree/6c3d9e6868352848b839120da534df29b40a599c/#augmented-jupyter-ipydatagrid-with-react
-  * fix gitlab build
-    * Fix .gitlab-ci.yml indentation and use rules instead of only
-    * add lint to check this, separate commit
+  * ~~fix gitlab build~~
+    * ~~Fix .gitlab-ci.yml indentation and use rules instead of only~~
+    * ~~add lint to check this, separate commit~~
+    * ~~Allow manual pipeline triggers and use default branch variable~~
+    * ~~Pipeline #2605408977 passed~~
   * gitlab -> github direct import?
   * github links readme
   * spike03 branch
