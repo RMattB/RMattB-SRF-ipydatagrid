@@ -476,6 +476,7 @@
   * OWASP
   * ISO 27001
   * supply chain dependencies
+  * https://gitlab.com/explore/catalog
 ## Non-critical path / non-functional do later
   * ~~before pushing, switch to a feature branch to enable refactoring before main~~
   * ~~IPyReact is React 18 only, are we pinned?  https://github.com/widgetti/ipyreact#which-version-of-react-do-you-use~~
@@ -602,13 +603,37 @@
       | Leave Edit, Deselect | Esc |
       | Delete grid cell value | Del, Backspace |
   * ~~tag first prototype pre-alpha release v0.1.0~~
-  * publish on gitlab
+  * ~~publish on gitlab~~
+    ```
     * group https://gitlab.com/rmattb-group-srf
     * project https://gitlab.com/rmattb-group-srf/rmattb-srf-ipydatagrid
     * keys https://docs.gitlab.com/user/ssh/#generate-an-ssh-key-pair
+      * git remote show origin
+      * fatal: 'origin' does not appear to be a git repository
     * push https://gitlab.com/rmattb-group-srf/rmattb-srf-ipydatagrid#:~:text=Push%20an%20existing%20Git%20repository
+      * git remote add origin git@gitlab.com:rmattb-group-srf/rmattb-srf-ipydatagrid.git
+      * git push --set-upstream origin --all
+      * git push --set-upstream origin --tags
+      * git remote show origin
+        * remote origin
+          Fetch URL: git@gitlab.com:rmattb-group-srf/rmattb-srf-ipydatagrid.git
+          Push  URL: git@gitlab.com:rmattb-group-srf/rmattb-srf-ipydatagrid.git
+          HEAD branch: spike00
+          Remote branches:
+            spike00 tracked
+            spike01 tracked
+            spike02 tracked
+    ```
+    * move to dedicated group https://gitlab.com/rmattb-group-jupyter/rmattb-srf-ipydatagrid
+                              https://gitlab.com/rmattb-group-jupyter/rmattb-srf-ipydatagrid.git
+    * readme rendered https://gitlab.com/rmattb-group-jupyter/rmattb-srf-ipydatagrid#augmented-jupyter-ipydatagrid-with-react
+    * https://gitlab.com/rmattb-group-jupyter/rmattb-srf-ipydatagrid#augmented-jupyter-ipydatagrid-with-react
+    * permalink https://gitlab.com/rmattb-group-jupyter/rmattb-srf-ipydatagrid/-/tree/6c3d9e6868352848b839120da534df29b40a599c/#augmented-jupyter-ipydatagrid-with-react
+  * fix gitlab build
   * gitlab -> github direct import?
+  * github links readme
   * spike03 branch
+  * move to /scripts/clean-pii-keep-names-example--git-filter-repo.sh
   * karpathy-inspired agents add?
   * check/auto-lint notebook
   * pre-commmit hook lint
