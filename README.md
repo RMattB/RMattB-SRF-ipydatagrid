@@ -402,6 +402,8 @@
     * only hsl, hue at 2 significant digits, saturation and luminance at 1 significant digit
   * gherkin behavioral tests
     * in README.md and other doc; DRY
+  * yaml
+    * yamllint validates .gitlab-ci.yml syntax locally before commit
 ## Unit tests
   * py
   * js
@@ -630,6 +632,8 @@
     * https://gitlab.com/rmattb-group-jupyter/rmattb-srf-ipydatagrid#augmented-jupyter-ipydatagrid-with-react
     * permalink https://gitlab.com/rmattb-group-jupyter/rmattb-srf-ipydatagrid/-/tree/6c3d9e6868352848b839120da534df29b40a599c/#augmented-jupyter-ipydatagrid-with-react
   * fix gitlab build
+    * Fix .gitlab-ci.yml indentation and use rules instead of only
+    * add lint to check this, separate commit
   * gitlab -> github direct import?
   * github links readme
   * spike03 branch

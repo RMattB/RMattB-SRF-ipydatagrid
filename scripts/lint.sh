@@ -212,6 +212,17 @@ if grep -r "Scenario:" . --include="*.md" $GREP_EXCLUDES &> /dev/null; then
     echo ""
 fi
 
+# Step 8: Validate YAML (if yamllint installed)
+if command -v yamllint &> /dev/null; then
+    if find . -name "*.yml" -o -name "*.yaml" "${FIND_EXCLUDES[@]}" | grep -q .; then
+        run_linter "yamllint (YAML)" "yamllint .gitlab-ci.yml"
+    fi
+else
+    echo -e "${YELLOW}⚠ yamllint not installed, skipping YAML linting${NC}"
+    echo -e "  Install: ${BLUE}pip install yamllint${NC}"
+    echo ""
+fi
+
 # Final summary
 echo -e "${BLUE}=== Linting Summary ===${NC}"
 if [ $LINT_FAILED -eq 0 ]; then

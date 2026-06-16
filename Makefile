@@ -54,7 +54,7 @@ install:
 	@echo ""
 	@echo "Python dependencies (required):"
 	@.venv/bin/pip install --upgrade pip
-	@.venv/bin/pip install ipyreact ipydatagrid pandas jupyterlab jupyterlite nbformat pytest-bdd pytest-splinter testbook ipykernel || .venv/bin/pip install -r requirements.txt || echo "⚠ Failed to install Python dependencies"
+	@.venv/bin/pip install ipyreact ipydatagrid pandas jupyterlab jupyterlite nbformat pytest-bdd pytest-splinter testbook ipykernel flake8 yamllint || .venv/bin/pip install -r requirements.txt || echo "⚠ Failed to install Python dependencies"
 	@echo ""
 	@echo ""
 	@echo "Node.js dependencies (optional - for dev tooling only):"

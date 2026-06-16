@@ -1,3 +1,4 @@
+---
 # GitLab CI pipeline for datagrid-react
 # Runs on merge requests and pushes to main.
 
